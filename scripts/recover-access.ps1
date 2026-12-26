@@ -9,7 +9,10 @@ docker compose @profileArgs up -d --wait db api web
 Assert-NativeSuccess 'El inicio de la instalación'
 $accountJson=docker compose exec -T api dotnet /app/Emprendemos.Api.dll recover-access list
 Assert-NativeSuccess 'La consulta local de cuentas'
-$accounts=@(($accountJson -join "`n") | ConvertFrom-Json)
+# Windows PowerShell 5.1 emits a JSON array as one pipeline item. Decode
+# first, then enumerate it so each account is selected and displayed separately.
+$decodedAccounts=($accountJson -join "`n") | ConvertFrom-Json
+$accounts=@($decodedAccounts)
 if ($accounts.Count -eq 0) { throw 'No hay cuentas en esta base. Compruebe que abrió la carpeta de su instalación habitual.' }
 Write-Step 'Cuentas de esta instalación'
 foreach ($account in $accounts) {
@@ -23,7 +26,8 @@ $reason=Read-Host 'Motivo de la recuperación'
 if ([string]::IsNullOrWhiteSpace($reason) -or $reason.Length -gt 500) { throw 'Debe indicar un motivo de hasta 500 caracteres.' }
 $confirm=Read-Host "Se generará un código para $($selected[0].username). Escriba RECUPERAR para confirmar"
 if ($confirm -cne 'RECUPERAR') { throw 'Operación cancelada.' }
-$ticketJson=docker compose exec -T api dotnet /app/Emprendemos.Api.dll recover-access issue ($selected[0].username) $reason
+$targetUsername=[string]$selected[0].username
+$ticketJson=docker compose exec -T api dotnet /app/Emprendemos.Api.dll recover-access issue $targetUsername $reason
 Assert-NativeSuccess 'La generación del código local'
 $ticket=($ticketJson -join "`n") | ConvertFrom-Json
 $values=Read-EnvFile

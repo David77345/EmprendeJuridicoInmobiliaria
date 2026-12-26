@@ -1,6 +1,14 @@
 ﻿. "$PSScriptRoot\common.ps1"
 Assert-Docker
 if (-not (Test-Path '.env')) { throw 'Ejecute setup.ps1 antes de las pruebas integradas.' }
+Write-Step 'Comprobando el asistente de recuperación en Windows PowerShell'
+$windowsPowerShell=Get-Command powershell.exe -ErrorAction SilentlyContinue
+if($windowsPowerShell){
+    & $windowsPowerShell.Source -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\tests\RecoveryScripts.Tests.ps1"
+    Assert-NativeSuccess 'Las pruebas del asistente en Windows PowerShell'
+} else {
+    & "$PSScriptRoot\tests\RecoveryScripts.Tests.ps1"
+}
 Write-Step 'Compilando imágenes'
 docker compose build api web tests
 if ($LASTEXITCODE -ne 0) { throw 'Falló la compilación.' }

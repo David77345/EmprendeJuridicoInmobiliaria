@@ -1,5 +1,12 @@
 # Changelog
 
+## Corrección de 1.4.4 — Windows PowerShell 5.1 — 2026-12-26
+
+- Corregida la lectura del listado JSON en RECUPERAR_ACCESO: Windows PowerShell 5.1 agrupaba varias cuentas en una fila y enviaba varios usuarios al generador, que rechazaba la solicitud con código 2.
+- La selección y el comando de emisión utilizan un único usuario; se conserva el motivo completo aunque contenga espacios o tildes.
+- Añadidas cinco pruebas del asistente con Docker y entradas simuladas, integradas en PRUEBAS.ps1. Verificadas en Windows PowerShell 5.1 y PowerShell 7: ambas cuentas de una lista, una cuenta única y rechazo de cuentas deshabilitadas o inexistentes.
+- Esta corrección modifica scripts y documentación. No se repitieron las pruebas de backend/frontend de la entrega anterior; la configuración y el envío real con Gmail siguen pendientes de que el usuario introduzca su contraseña de aplicación en el equipo.
+
 ## 1.4.4 — 2026-12-26
 
 - Recuperación de contraseña mediante código de 8 dígitos enviado a un correo previamente verificado, con integración SMTP de Gmail mediante MailKit 5.2.0 y STARTTLS.

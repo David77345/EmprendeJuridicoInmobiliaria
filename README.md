@@ -2,6 +2,9 @@
 
 > **Revisión 1.4.4:** recuperación de contraseña por Gmail verificado y recuperación local para el primer acceso. Consulte [la guía de recuperación](docs/RECUPERACION_ACCESO.md).
 
+Incluye la corrección del asistente local para seleccionar cuentas por separado
+en Windows PowerShell 5.1, incluso cuando existen varios usuarios.
+
 
 Entrega ejecutable local 1.4.4 para Windows, empaquetada con Docker Desktop,
 WSL 2, React + TypeScript, ASP.NET Core y PostgreSQL 18.

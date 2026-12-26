@@ -31,10 +31,19 @@ de configuración de su instalación, no otra copia vacía.
 La primera construcción puede necesitar Internet para obtener dependencias.
 Después, la comprobación del código y el cambio de contraseña no requieren correo.
 
+Si una versión anterior mostró varios usuarios en una misma fila y terminó con
+**La generación del código local falló (código 2)**, actualice los archivos del
+proyecto y repita el asistente. La revisión corregida muestra cada cuenta por
+separado también en Windows PowerShell 5.1. Utilice la misma instalación y su
+configuración existente.
+
 ## Configurar Gmail una vez
 
 1. En la cuenta de Google que enviará los mensajes, habilite la verificación en
-   dos pasos y cree una **contraseña de aplicación** para Gestor Emprendemos.
+   dos pasos. Si ya está activada, abra directamente
+   [Contraseñas de aplicación](https://myaccount.google.com/apppasswords), confirme
+   su identidad si Google lo solicita y cree una **contraseña de aplicación**
+   con el nombre **Gestor Emprendemos**.
    Consulte la [guía oficial de Google](https://support.google.com/accounts/answer/185833?hl=es).
    Algunas cuentas administradas o con Protección Avanzada no ofrecen esta opción.
 2. En la carpeta de la instalación abra **CONFIGURAR_CORREO.cmd** o ejecute
@@ -114,3 +123,16 @@ sin desactivar STARTTLS ni la validación de certificados.
 No se ejecutó un envío real con Gmail porque requiere que el usuario introduzca
 su contraseña de aplicación en el equipo. Esta comprobación y la aceptación de
 su buzón siguen siendo pasos de configuración, no resultados ya obtenidos.
+
+### Comprobaciones de la corrección del asistente
+
+Se ejecutaron cinco pruebas del script completo de recuperación tanto en Windows
+PowerShell 5.1 como en PowerShell 7. Se simularon Docker y las respuestas del
+usuario: selección individual de dos cuentas, cuenta única, cuenta deshabilitada
+y cuenta inexistente. Se comprobó que el generador recibe un solo usuario y el
+motivo íntegro. No se emitieron códigos ni se cambiaron credenciales reales.
+Estas pruebas se incluyen en `PRUEBAS.ps1` y pueden ejecutarse por separado:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\tests\RecoveryScripts.Tests.ps1
+```
