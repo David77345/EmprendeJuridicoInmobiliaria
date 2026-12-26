@@ -9,7 +9,8 @@ type RecoveryResponse = { message: string; challengeId?: string; expiresAt?: str
 
 export function RecoverAccessPage() {
   const { refresh } = useAuth()
-  const [mode, setMode] = useState<'email'|'local'>('email')
+  const [mode, setMode] = useState<'email'|'local'>(() =>
+    new URLSearchParams(window.location.search).get('metodo') === 'local' ? 'local' : 'email')
   const [available, setAvailable] = useState<boolean>()
   const [identifier, setIdentifier] = useState('')
   const [requested, setRequested] = useState(false)
@@ -70,7 +71,10 @@ export function RecoverAccessPage() {
           <p className="muted">El correo debe haberse verificado previamente en Configuración. Revisa también spam.</p>
         </form> : <p className="muted">Introduce el código de 8 dígitos recibido. Vence a los 10 minutos. El mensaje indica tu nombre de usuario.</p>}
       </>}
-      {mode==='local' && <p className="muted">En la carpeta del proyecto ejecuta <strong>RECUPERAR_ACCESO.cmd</strong>, selecciona tu cuenta y copia aquí el código temporal que aparezca en esa consola.</p>}
+      {mode==='local' && <>
+        <p className="muted">En la carpeta de tu instalación ejecuta <strong>RECUPERAR_ACCESO.cmd</strong>. El asistente abrirá la pantalla correspondiente; pega allí el último código completo que genere.</p>
+        <div className="alert">Dirección de esta ventana: <strong>{window.location.origin}/recuperar</strong>. Comprueba que coincide con la dirección indicada en la consola. Cada copia del proyecto tiene sus propios códigos y cuentas.</div>
+      </>}
       {(mode==='local' || requested) && <form onSubmit={reset} className="grid">
         {mode==='email' && <Field label="Usuario o correo al que solicitaste el código"><input autoComplete="username" value={identifier} onChange={e=>setIdentifier(e.target.value)} maxLength={254} required/></Field>}
         {mode==='local' ? <Field label="Código local completo"><input value={ticket} onChange={e=>setTicket(e.target.value)} autoComplete="off" spellCheck={false} maxLength={80} required/></Field>

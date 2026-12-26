@@ -11,8 +11,9 @@ se conservan como hash y no pueden mostrarse ni enviarse por correo.
    las cuentas existentes. Escriba el usuario que desea recuperar, un motivo y
    la confirmación `RECUPERAR`.
 4. Copie el código completo que aparece en esa consola. Vence en 10 minutos.
-5. Abra la dirección local indicada por la herramienta, elija **Tengo un código
-   local**, pegue el código y escriba dos veces su nueva contraseña.
+5. El asistente abre la dirección local de esta instalación con **Tengo un código
+   local** seleccionado. Pegue el código y escriba dos veces su nueva contraseña.
+   Si no se abre el navegador, use la dirección que muestra la consola.
 6. Inicie sesión con el usuario mostrado y la nueva contraseña.
 
 También puede ejecutarlo desde PowerShell:
@@ -36,6 +37,14 @@ Si una versión anterior mostró varios usuarios en una misma fila y terminó co
 proyecto y repita el asistente. La revisión corregida muestra cada cuenta por
 separado también en Windows PowerShell 5.1. Utilice la misma instalación y su
 configuración existente.
+
+Si aparece **El código no es válido, venció o ya fue utilizado**, compruebe primero
+la dirección y el puerto de la ventana. Deben coincidir con los que muestra la
+consola que generó el código. Por ejemplo, un código generado en una instalación
+en `http://127.0.0.1:8080` no funciona en otra copia en `http://127.0.0.1:18082`.
+Cada copia utiliza su propia base de datos. Use el último código completo,
+incluido el punto entre las dos partes, antes de que pasen diez minutos. Generar
+otro código invalida el anterior.
 
 ## Configurar Gmail una vez
 
@@ -67,6 +76,12 @@ La contraseña de aplicación se guarda codificada en `.env`, protegido mediante
 permisos de Windows. Base64 no es cifrado. No comparta ese archivo ni lo incluya
 en Git. Al transferir la instalación a otro equipo debe configurar allí el remitente.
 Los correos verificados pertenecen a la base y se conservan en el respaldo.
+
+Si una versión anterior de CONFIGURAR_CORREO falló con **Set-Acl / SeSecurityPrivilege**,
+actualice los archivos del proyecto y repita el asistente. Ese error corresponde
+a los permisos del archivo local en Windows. La corrección escribe solo los
+permisos de acceso, conserva el propietario y no solicita modificar la auditoría
+de Windows. Se verificó con un usuario sin elevación en PowerShell 5.1 y 7.
 
 ## Recuperar la contraseña por correo
 
@@ -110,6 +125,20 @@ Se tomaron como referencia las recomendaciones de recuperación de
 El soporte SMTP se implementa con [MailKit](https://www.nuget.org/packages/MailKit),
 sin desactivar STARTTLS ni la validación de certificados.
 
+### Si Google no permite crear la contraseña de aplicación
+
+Ese aviso aparece en la cuenta de Google, antes de configurar el gestor. Compruebe
+en el avatar de Google que seleccionó el mismo Gmail personal en el que activó
+la verificación en dos pasos. En **Seguridad e inicio de sesión → Verificación
+en dos pasos**, confirme que figura activada y vuelva a abrir
+[Contraseñas de aplicación](https://myaccount.google.com/apppasswords).
+
+Google documenta restricciones en cuentas con Protección Avanzada, verificación
+configurada exclusivamente con llaves de seguridad y ciertas cuentas administradas.
+Consulte la [explicación oficial](https://support.google.com/accounts/answer/185833?hl=es).
+La recuperación local puede utilizarse sin configurar Gmail. Si persiste el aviso,
+anote su texto exacto sin copiar contraseñas ni códigos para identificar la restricción.
+
 ### Comprobaciones ejecutadas en esta entrega
 
 - Compilación real de API .NET 10 y frontend TypeScript/Vite mediante Docker Desktop.
@@ -136,3 +165,19 @@ Estas pruebas se incluyen en `PRUEBAS.ps1` y pueden ejecutarse por separado:
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\tests\RecoveryScripts.Tests.ps1
 ```
+
+Las correcciones de dirección y configuración de correo amplían el conjunto a
+ocho casos en ambos PowerShell, ejecutados sin ser administrador. Se verifica
+que el navegador recibe el puerto configurado, que la URL no transporta el
+código y que un fallo al abrirlo conserva la alternativa manual. Los casos de
+correo aplican permisos NTFS reales sobre archivos temporales, comprueban que
+solo tiene acceso el usuario actual y conservan el propietario y las demás
+opciones de configuración. Se comprueban tanto la primera configuración como
+su repetición con `.env` ya protegido; las claves son ficticias y Docker se simula.
+
+También se repitieron la compilación y las seis pruebas de frontend. En la copia
+ficticia se emitió un código con el comando real de consola y se comprobó el
+cambio de contraseña por HTTP, su uso para iniciar sesión y el rechazo de la
+reutilización del código. La contraseña de prueba se restauró al finalizar.
+No se repitió el conjunto de backend porque no se modificó ese código. La prueba
+de envío real con Gmail sigue pendiente de la configuración privada del usuario.

@@ -31,13 +31,32 @@ function Write-Utf8NoBom([string]$Path,[string[]]$Lines) {
 }
 
 function Set-EnvValue([string]$Key,[string]$Value) {
-    $lines = if (Test-Path '.env') { [System.Collections.Generic.List[string]](Get-Content '.env') } else { [System.Collections.Generic.List[string]]::new() }
+    $lines=[System.Collections.Generic.List[string]]::new()
+    if(Test-Path -LiteralPath '.env'){
+        foreach($line in Get-Content -LiteralPath '.env'){$lines.Add([string]$line)}
+    }
     $found = $false
     for ($i=0; $i -lt $lines.Count; $i++) {
         if ($lines[$i] -match ('^' + [regex]::Escape($Key) + '=')) { $lines[$i] = "$Key=$Value"; $found=$true; break }
     }
     if (-not $found) { $lines.Add("$Key=$Value") }
     Write-Utf8NoBom '.env' $lines
+}
+
+function Protect-EnvFile {
+    $path=Join-Path $ProjectRoot '.env'
+    if(-not (Test-Path -LiteralPath $path -PathType Leaf)){throw 'No existe el archivo de configuración local.'}
+    # Persist only a new DACL. Passing Get-Acl's complete descriptor to Set-Acl
+    # can request audit privileges (SeSecurityPrivilege) on Windows PowerShell.
+    $access=[Security.AccessControl.FileSecurity]::new()
+    $access.SetAccessRuleProtection($true,$false)
+    $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
+    $access.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new($sid,'FullControl','Allow'))
+    if($PSVersionTable.PSEdition -eq 'Desktop'){
+        [IO.File]::SetAccessControl($path,$access)
+    } else {
+        [IO.FileSystemAclExtensions]::SetAccessControl([IO.FileInfo]::new($path),$access)
+    }
 }
 
 function New-RandomSecret([int]$Length=36) {

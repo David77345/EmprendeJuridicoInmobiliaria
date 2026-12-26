@@ -4,6 +4,10 @@
 
 Incluye la corrección del asistente local para seleccionar cuentas por separado
 en Windows PowerShell 5.1, incluso cuando existen varios usuarios.
+El asistente abre la recuperación en el puerto de esa instalación. Cada copia
+del proyecto tiene su propia base y sus códigos no funcionan en las demás.
+La configuración de Gmail también incluye la corrección de permisos de Windows
+que evita solicitar `SeSecurityPrivilege` al proteger `.env`.
 
 
 Entrega ejecutable local 1.4.4 para Windows, empaquetada con Docker Desktop,

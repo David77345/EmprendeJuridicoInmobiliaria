@@ -8,11 +8,7 @@ Write-Host 'No introduzca la contraseña normal de su cuenta de Google ni compar
 $from=(Read-Host 'Dirección de Gmail que enviará los códigos').Trim().ToLowerInvariant()
 try { $parsed=[Net.Mail.MailAddress]::new($from) } catch { throw 'La dirección no tiene un formato válido.' }
 if ($parsed.Address -ine $from -or $parsed.DisplayName -or $from.Length -gt 254) { throw 'Escriba solamente la dirección de correo.' }
-$acl=Get-Acl -LiteralPath '.env'
-$acl.SetAccessRuleProtection($true,$false)
-$identity=[Security.Principal.WindowsIdentity]::GetCurrent().Name
-$acl.SetAccessRule([Security.AccessControl.FileSystemAccessRule]::new($identity,'FullControl','Allow'))
-Set-Acl -LiteralPath '.env' -AclObject $acl
+Protect-EnvFile
 $secure=Read-Host 'Contraseña de aplicación de Gmail (16 caracteres)' -AsSecureString
 $pointer=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
 try { $password=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer).Replace(' ','') }

@@ -1,5 +1,15 @@
 # Changelog
 
+## Corrección de 1.4.4 — Recuperación local y configuración de Gmail — 2026-12-26
+
+- RECUPERAR_ACCESO abre ahora el navegador en el puerto de su propia configuración, con el método local seleccionado. Muestra la carpeta y dirección correspondientes; la URL no contiene el código.
+- La pantalla de recuperación muestra su dirección y explica que las cuentas y los códigos pertenecen a cada instalación.
+- Corregido el error SeSecurityPrivilege al configurar Gmail: se escribe únicamente la lista de permisos de acceso del archivo .env, sin modificar propietario ni permisos de auditoría. El archivo queda restringido al usuario actual.
+- Corregida la actualización de .env al añadir claves SMTP que aún no existen. La colección usada para editar las líneas conserva su capacidad de añadir entradas.
+- Ocho pruebas de asistentes aprobadas en Windows PowerShell 5.1 y PowerShell 7 sin ejecutar como administrador. Se comprueban la dirección abierta, la alternativa manual, permisos NTFS reales, conservación de la configuración y reconfiguración con el archivo ya protegido. Docker y las credenciales de correo se simulan.
+- Frontend compilado con sus seis pruebas aprobadas. Recuperación completa por consola y HTTP comprobada en la cuenta ficticia: cambio de contraseña, acceso y rechazo de reutilización; credenciales de prueba restauradas al terminar.
+- La entrega real por Gmail sigue pendiente de introducir la contraseña de aplicación y verificar el buzón desde el gestor.
+
 ## Corrección de 1.4.4 — Windows PowerShell 5.1 — 2026-12-26
 
 - Corregida la lectura del listado JSON en RECUPERAR_ACCESO: Windows PowerShell 5.1 agrupaba varias cuentas en una fila y enviaba varios usuarios al generador, que rechazaba la solicitud con código 2.

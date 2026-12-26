@@ -36,6 +36,12 @@ Write-Ok "Usuario: $($ticket.username)"
 Write-Host "`nCódigo temporal (cópielo completo y no lo comparta):" -ForegroundColor Yellow
 Write-Host $ticket.ticket -ForegroundColor Green
 Write-Host "`nVence en 10 minutos. No se ha modificado la contraseña."
-Write-Host "Abra http://127.0.0.1:$port/recuperar y elija 'Tengo un código local'."
+$recoveryUrl="http://127.0.0.1:$port/recuperar?metodo=local"
+Write-Step 'Pantalla de recuperación de esta instalación'
+Write-Host "Carpeta: $ProjectRoot"
+Write-Host "Dirección correcta: $recoveryUrl"
+Write-Host 'El código solo funciona en esta instalación. Si tiene otras copias abiertas, use la dirección indicada arriba.'
 Write-Host 'Pegue el código y escriba dos veces su nueva contraseña. Luego inicie sesión con el usuario mostrado.'
+try { Start-Process -FilePath $recoveryUrl -ErrorAction Stop }
+catch { Write-Warn "No se pudo abrir el navegador. Abra manualmente $recoveryUrl" }
 $ticket=$null; $ticketJson=$null
