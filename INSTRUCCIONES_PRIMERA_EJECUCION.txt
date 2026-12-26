@@ -1,0 +1,34 @@
+GESTOR EMPRENDEMOS SOLUCIONES JURÍDICAS — PRIMERA EJECUCIÓN
+
+1. Descomprima el ZIP en C:\Emprendemos\gestor_emprendemos_v1_4.
+2. Evite OneDrive, Google Drive, Escritorio sincronizado y carpetas de red.
+3. Abra Docker Desktop y espere a que termine de iniciar.
+4. Abra PowerShell dentro de la carpeta descomprimida.
+5. Ejecute:
+
+   Set-ExecutionPolicy -Scope Process Bypass
+   .\COMPROBAR_ENTORNO.ps1
+   .\VERIFICAR_PAQUETE.ps1
+   .\INSTALAR.ps1
+
+6. Durante la instalación:
+   - Use el puerto 8080 salvo que esté ocupado.
+   - Cree contraseñas distintas de al menos 12 caracteres.
+   - Mantenga ClamAV desactivado en la primera prueba si el disco tiene poco espacio.
+   - Indique una carpeta del disco externo para respaldos, cuando esté conectada.
+
+7. Cuando abra la aplicación, ejecute:
+
+   .\PRUEBAS.ps1
+
+8. Complete docs\PRUEBAS_MANUALES.md con datos ficticios.
+9. Cree un respaldo con .\RESPALDAR.ps1.
+10. Pruebe .\RESTAURAR.ps1 antes de entregar información real.
+11. Después de una validación correcta, ejecute .\REGISTRAR_VERSIONES.ps1.
+
+Ante un error, ejecute:
+
+   .\DIAGNOSTICO.ps1
+
+El diagnóstico no copia .env ni documentos. Revíselo antes de compartirlo.
+No comparta .env, contraseñas, respaldos ni documentos reales.

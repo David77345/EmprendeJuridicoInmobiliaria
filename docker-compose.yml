@@ -1,0 +1,118 @@
+name: ${COMPOSE_PROJECT_NAME:-gestor_emprendemos}
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [internal]
+
+  api:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};Include Error Detail=false
+      Bootstrap__SystemUsername: ${BOOTSTRAP_SYSTEM_USERNAME:-administrador}
+      Bootstrap__SystemPasswordBase64: ${BOOTSTRAP_SYSTEM_PASSWORD_BASE64:-}
+      Bootstrap__DeveloperUsername: ${BOOTSTRAP_DEVELOPER_USERNAME:-soporte}
+      Bootstrap__DeveloperPasswordBase64: ${BOOTSTRAP_DEVELOPER_PASSWORD_BASE64:-}
+      Files__RootPath: /data/files
+      Migrations__Path: /migrations
+      Files__MaxBytes: ${UPLOAD_MAX_BYTES:-52428800}
+      ClamAv__Enabled: ${ENABLE_CLAMAV:-false}
+      ClamAv__Host: clamav
+      ClamAv__Port: 3310
+    volumes:
+      - document_data:/data/files
+      - data_protection_keys:/home/app/.aspnet/DataProtection-Keys
+      - ./database/init:/migrations:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  web:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [internal]
+
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    profiles: ["antivirus"]
+    volumes:
+      - clamav_data:/var/lib/clamav
+    networks: [internal]
+
+  backup-tool:
+    build:
+      context: ./tools/backup
+    profiles: ["tools"]
+    volumes:
+      - document_data:/documents
+      - ./backups:/backups
+    networks: [internal]
+
+  tests:
+    build:
+      context: ./backend
+      dockerfile: tests/Dockerfile
+    profiles: ["tests"]
+    environment:
+      TEST_DATABASE_CONNECTION: Host=test-db;Database=emprendemos_tests;Username=emprendemos_tests;Password=${POSTGRES_PASSWORD}
+    volumes:
+      - ./database/init:/migrations:ro
+    depends_on:
+      test-db:
+        condition: service_healthy
+    networks: [internal]
+
+  test-db:
+    image: postgres:18-alpine
+    profiles: ["tests"]
+    environment:
+      POSTGRES_DB: emprendemos_tests
+      POSTGRES_USER: emprendemos_tests
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U emprendemos_tests -d emprendemos_tests"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    networks: [internal]
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  document_data:
+  data_protection_keys:
+  clamav_data:

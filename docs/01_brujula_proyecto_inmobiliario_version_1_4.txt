@@ -1,0 +1,2553 @@
+EMPRENDEMOS SOLUCIONES JURÍDICAS
+SISTEMA LOCAL DE GESTIÓN INMOBILIARIA Y DOCUMENTAL
+
+BRÚJULA DEL PROYECTO, ALCANCE Y LISTA DE VERIFICACIÓN
+VERSIÓN 1.4 — PAQUETE EJECUTABLE LOCAL Y VALIDACIÓN EN WINDOWS
+
+Fecha de actualización: 24 de julio de 2026
+Documentos reemplazados: versiones 1.0, 1.1 y 1.3
+Estado: documento de alcance para revisión y aprobación de la cliente
+
+IMPORTANTE:
+Este documento orienta el diseño y desarrollo del software. No reemplaza la
+revisión jurídica de los contratos, la política de tratamiento de datos, la
+asesoría contable ni la definición formal de las obligaciones tributarias de
+la inmobiliaria.
+
+
+===============================================================================
+0.1. CONTROL DE LA VERSIÓN 1.4
+===============================================================================
+
+La versión 1.4 convierte el alcance aprobado en un paquete local preparado para
+ser descomprimido y ejecutado en Windows mediante Docker Desktop y PowerShell.
+
+Esta versión se clasifica como PRIMERA ENTREGA EJECUTABLE / CANDIDATA DE
+VALIDACIÓN. El código, contenedores, scripts, esquema y formularios están
+incluidos; la aceptación final depende de ejecutar el paquete en el computador
+del desarrollador y después en el computador de la cliente.
+
+CAMBIOS SUSTANCIALES RESPECTO DE LA VERSIÓN 1.3
+
+[V1.4-CHG-001]
+Se incorporó un repositorio real con backend ASP.NET Core, frontend React +
+TypeScript, PostgreSQL 18, Nginx y Docker Compose.
+
+[V1.4-CHG-002]
+Se agregó un instalador interactivo `scripts/setup.ps1` que comprueba Docker,
+solicita las dos contraseñas administrativas, genera los secretos locales,
+construye los contenedores y abre la aplicación.
+
+[V1.4-CHG-003]
+Las contraseñas iniciales se transportan codificadas durante el primer arranque.
+Después de crear las cuentas, el instalador las retira de `.env` y recrea los
+contenedores para retirarlas también de su entorno activo. No existe contraseña
+maestra, cuenta oculta ni puerta trasera.
+
+[V1.4-CHG-004]
+Se agregó un ejecutor de migraciones SQL. El sistema registra las migraciones
+aplicadas y permite ampliar el esquema en entregas posteriores sin depender
+únicamente del primer arranque del volumen de PostgreSQL.
+
+[V1.4-CHG-005]
+Se implementaron endpoints y formularios para personas, inmuebles, unidades,
+propietarios, contratos, partes contractuales, comisión, mora configurable,
+cargos, pagos, aplicaciones, documentos, mantenimiento, búsqueda y auditoría.
+
+[V1.4-CHG-006]
+Se implementó almacenamiento documental fuera del directorio público, límite de
+50 MB, lista blanca, inspección de firma real, rechazo básico de macros y
+contenido activo, hash SHA-256, versionamiento y ClamAV opcional.
+
+[V1.4-CHG-007]
+Se implementó un respaldo que incluye dump de PostgreSQL y documentos, y que se
+cifra con AES-256-CBC mediante OpenSSL, PBKDF2 y una contraseña solicitada en
+cada ejecución. También se agregó restauración confirmada y reemplazo controlado.
+
+[V1.4-CHG-008]
+Se agregaron pruebas unitarias de cálculo financiero, numeración contractual y
+validación de archivos; un script compila las imágenes, ejecuta esas pruebas y
+realiza una prueba de humo HTTP.
+
+[V1.4-CHG-009]
+Se agregó un manual de pruebas funcionales para que el desarrollador valide
+manualmente los procesos completos antes de entregar el equipo a la cliente.
+
+[V1.4-CHG-010]
+Se documentó cómo convertir el repositorio en un entorno reutilizable para
+trabajar con otras inteligencias artificiales sin perder contexto, nombres,
+reglas de negocio ni criterios de aceptación.
+
+[V1.4-CHG-011]
+Se incorporaron accesos directos en la raíz (`INSTALAR.ps1`, `INICIAR.ps1`,
+`PRUEBAS.ps1`, `RESPALDAR.ps1` y otros) para que la operación cotidiana no
+requiera navegar por subcarpetas.
+
+[V1.4-CHG-012]
+La cuenta DeveloperAdministrator puede habilitarse o deshabilitarse desde la
+interfaz por la cuenta SystemAdministrator. El cambio exige motivo, revoca
+sesiones cuando se deshabilita y queda auditado.
+
+[V1.4-CHG-013]
+Se reforzaron las reglas de inmuebles y contratos: validación de estados,
+impedimento de archivo con contratos vigentes, control de porcentajes,
+transiciones contractuales y restricción de contratos con fechas superpuestas
+tanto en el backend como en PostgreSQL.
+
+[V1.4-CHG-014]
+La inspección documental limita el contenido expandido de DOCX/XLSX, rechaza
+rutas inseguras, macros, objetos embebidos y relaciones de compresión
+sospechosas; los PDF se revisan en todo el archivo para detectar acciones
+activas conocidas. ClamAV continúa siendo opcional por el espacio disponible.
+
+[V1.4-CHG-015]
+El paquete incluye manifiesto SHA-256 y verificador de integridad para comprobar
+que los archivos entregados no hayan cambiado accidentalmente.
+
+[V1.4-CHG-016]
+Se corrigió la persistencia de PostgreSQL 18 para montar el volumen en
+`/var/lib/postgresql`, conforme al cambio de ruta de la imagen oficial desde la
+versión 18. La migración del esquema queda a cargo del backend y no se ejecuta
+dos veces durante el primer arranque.
+
+[V1.4-CHG-017]
+Se agregaron `COMPROBAR_ENTORNO.ps1` y `DIAGNOSTICO.ps1`. El primero revisa
+Windows, RAM, disco, WSL, Docker, Compose y contenedores Linux; el segundo crea
+un informe técnico compartible sin copiar `.env`, contraseñas ni documentos.
+
+[V1.4-CHG-018]
+Se incorporó un módulo básico de inventarios y actas para entrega, devolución e
+inspección periódica. Permite registrar áreas, elementos, cantidades, estado,
+lecturas, observaciones y transiciones auditadas de borrador a completado,
+firmado o archivado. El diseño impreso definitivo continúa pendiente.
+
+[V1.4-CHG-019]
+Se agregó `REGISTRAR_VERSIONES.ps1` para guardar, después de una construcción
+correcta, las versiones, identificadores y digests de las imágenes Docker que
+quedaron realmente instaladas en el equipo validado.
+
+[V1.4-CHG-020]
+Se reforzó el almacenamiento documental para comprobar que cada ruta resuelta
+permanezca dentro del volumen privado. Esto evita que una ruta manipulada pueda
+escapar hacia otro directorio del contenedor.
+
+ESTADO DE COMPONENTES
+
+- IMPLEMENTADO: autenticación local y dos cuentas administrativas.
+- IMPLEMENTADO: persistencia en PostgreSQL 18 y migración inicial.
+- IMPLEMENTADO: personas naturales y jurídicas.
+- IMPLEMENTADO: inmuebles, unidades y propietarios.
+- IMPLEMENTADO: contratos, partes, estados y reglas económicas básicas.
+- IMPLEMENTADO: cargos, pagos, aplicaciones y saldo reconstruible.
+- IMPLEMENTADO: documentos y versiones.
+- IMPLEMENTADO: mantenimiento básico.
+- IMPLEMENTADO: búsqueda, panel y auditoría.
+- IMPLEMENTADO: scripts de inicio, apagado, estado, logs, pruebas y respaldo.
+- GENÉRICO: plantillas de inventario, recibos y liquidación al propietario.
+- GENÉRICO: tasa de mora, impuestos y periodos definitivos de conservación.
+- PENDIENTE DE VALIDACIÓN: compilación y ejecución integral en Windows objetivo.
+- PENDIENTE DE VALIDACIÓN JURÍDICA: textos, tasas, penalizaciones y retención.
+- FUERA DE ALCANCE: facturación electrónica, DIAN, nube pública y multiusuario.
+
+CRITERIO DE HONESTIDAD
+
+La existencia del ZIP no equivale por sí sola a aceptación final. La entrega se
+considerará validada cuando `scripts/test.ps1` termine correctamente, se ejecute
+la lista manual, se cree un respaldo, se restaure en prueba y la cliente revise
+los campos prioritarios.
+
+===============================================================================
+0. PROPÓSITO DEL DOCUMENTO
+===============================================================================
+
+Este archivo define la primera versión realmente necesaria del sistema de
+Emprendemos Soluciones Jurídicas después de revisar el uso esperado con la
+cliente y dos ejemplos de contratos de arrendamiento suministrados.
+
+Debe servir como:
+
+1. Brújula funcional y técnica del desarrollo.
+2. Documento de alcance para presentar a la cliente.
+3. Lista de verificación de la entrega.
+4. Referencia para el modelo entidad-relación.
+5. Base para mantener consistencia en nombres, variables y tablas.
+6. Registro de lo que está incluido y excluido.
+7. Criterio para distinguir un error de una nueva solicitud.
+8. Guía para preservar de manera segura la información jurídica y documental.
+
+El sistema será principalmente un gestor local de:
+
+- Inmuebles.
+- Propietarios.
+- Arrendatarios.
+- Codeudores o responsables solidarios.
+- Contratos.
+- Documentos.
+- Fechas y vencimientos.
+- Información económica básica del contrato.
+- Cargos, pagos y saldos.
+- Inventarios y evidencias.
+- Historial y auditoría.
+
+El documento original firmado continuará siendo la fuente jurídica principal.
+Los campos estructurados de la aplicación servirán para buscar, ordenar,
+consultar, controlar vencimientos y realizar cálculos, pero siempre deberán
+estar vinculados con el documento del cual provienen.
+
+===============================================================================
+1. CAMBIOS PRINCIPALES FRENTE A LA VERSIÓN 1.0
+===============================================================================
+
+[CAMBIO-001]
+El sistema será utilizado desde un solo computador.
+
+[CAMBIO-002]
+No se implementará un sistema configurable de múltiples roles.
+
+[CAMBIO-003]
+Existirán dos cuentas administrativas explícitas:
+
+- SystemAdministrator:
+  cuenta principal de la propietaria o persona autorizada por la inmobiliaria.
+
+- DeveloperAdministrator:
+  cuenta técnica del desarrollador para instalación, mantenimiento y soporte.
+
+Ambas tendrán acceso completo mientras estén habilitadas.
+
+[CAMBIO-004]
+La cuenta del desarrollador no será una puerta trasera, contraseña maestra ni
+acceso oculto. Será una cuenta visible, separada, protegida y auditada.
+
+[CAMBIO-005]
+No se comprará un dominio público.
+
+[CAMBIO-006]
+La aplicación funcionará localmente mediante localhost o 127.0.0.1 y no deberá
+quedar expuesta a Internet.
+
+[CAMBIO-007]
+La gestión documental pasa a ser una función central de la primera versión.
+
+[CAMBIO-008]
+No habrá facturación electrónica ni integración con la DIAN en esta versión.
+
+[CAMBIO-009]
+El componente económico será una cartera interna operativa: cargos, pagos,
+aplicaciones, saldos, comisiones, mora, intereses, penalizaciones, recibos y
+liquidaciones internas cuando sean necesarias.
+
+[CAMBIO-010]
+No se incluye un sistema contable tributario completo ni se afirma que la
+aplicación reemplaza el software del contador.
+
+[CAMBIO-011]
+CRM avanzado, portales inmobiliarios, portal de clientes, nube pública,
+aplicación móvil y automatizaciones externas quedan fuera de la versión 1.4.
+
+[CAMBIO-012]
+La información no se eliminará físicamente de forma normal. Los registros que
+dejen de estar vigentes se archivarán y conservarán con su historial.
+
+[CAMBIO-013]
+Nombres, cédulas, teléfonos y correos no serán claves primarias. Se utilizarán
+UUID internos.
+
+===============================================================================
+2. ALCANCE CONFIRMADO
+===============================================================================
+
+La versión 1.4 deberá permitir que la persona administradora pueda:
+
+- Iniciar sesión en el sistema local.
+- Registrar personas naturales y jurídicas.
+- Registrar inmuebles y unidades.
+- Consultar todos los datos conocidos de una casa, apartamento, local u otra
+  unidad inmobiliaria.
+- Asociar propietarios con porcentajes y periodos.
+- Registrar contratos de arrendamiento.
+- Vincular arrendadores, propietarios, arrendatarios y responsables solidarios.
+- Adjuntar documentos, imágenes e inventarios.
+- Conservar versiones de cada documento.
+- Consultar contratos activos, terminados y próximos a vencer.
+- Registrar el canon, comisiones y reglas económicas del contrato.
+- Generar obligaciones periódicas.
+- Registrar pagos.
+- Aplicar pagos a obligaciones específicas.
+- Consultar el saldo calculado.
+- Registrar mora, intereses o penalizaciones cuando sean jurídicamente
+  procedentes.
+- Registrar entrega y devolución del inmueble.
+- Consultar el historial completo de un inmueble, contrato o persona.
+- Archivar registros sin destruir su trazabilidad.
+- Hacer copias de seguridad.
+- Restaurar la información.
+- Exportar reportes básicos.
+
+===============================================================================
+3. DECISIONES TÉCNICAS FIJADAS
+===============================================================================
+
+[DEC-001] Frontend
+React + TypeScript.
+
+[DEC-002] Backend
+C# con ASP.NET Core sobre una versión LTS vigente de .NET.
+
+[DEC-003] Base de datos
+PostgreSQL 18.
+
+[DEC-004] Persistencia de archivos
+Almacenamiento local privado administrado por la aplicación.
+
+[DEC-005] Contenedores
+Docker Compose.
+
+[DEC-006] Arquitectura
+Monolito modular simplificado.
+
+[DEC-007] Uso
+Un solo computador de operación.
+
+[DEC-008] Acceso
+Navegador local mediante una dirección como:
+
+    http://127.0.0.1:puerto
+
+o un acceso directo que abra la aplicación.
+
+[DEC-009] Red
+Los puertos publicados por Docker deberán enlazarse únicamente a 127.0.0.1.
+
+[DEC-010] PostgreSQL
+PostgreSQL no deberá publicar su puerto al computador anfitrión salvo durante
+mantenimiento técnico controlado. El backend será el único componente con
+acceso habitual a la base de datos.
+
+[DEC-011] Dominio
+No se requiere dominio web público.
+
+[DEC-012] Nube
+No se requiere nube en la versión 1.4.
+
+[DEC-013] Idioma
+Interfaz en español. Código y nombres de base de datos en inglés técnico.
+
+[DEC-014] Fechas y horas
+Las fechas jurídicas se almacenarán como date. Los eventos técnicos y de
+auditoría se almacenarán como timestamptz.
+
+[DEC-015] Dinero
+Los valores monetarios se almacenarán como numeric. Nunca se usará float o
+double para saldos y cálculos económicos.
+
+[DEC-016] Identificadores
+Las claves primarias serán UUID.
+
+===============================================================================
+4. MODELO DE ACCESO PARA UN SOLO COMPUTADOR
+===============================================================================
+
+No se construirá un módulo de roles y permisos configurables.
+
+Existirán como máximo las siguientes cuentas administrativas iniciales:
+
+-------------------------------------------------------------------------------
+4.1. SystemAdministrator
+-------------------------------------------------------------------------------
+
+Propósito:
+
+- Uso cotidiano de la aplicación.
+- Control total de la información.
+- Registro de inmuebles, contratos, documentos, pagos y respaldos.
+- Administración de la cuenta técnica.
+- Aprobación de operaciones críticas.
+
+-------------------------------------------------------------------------------
+4.2. DeveloperAdministrator
+-------------------------------------------------------------------------------
+
+Propósito:
+
+- Instalación.
+- Migraciones.
+- Diagnóstico.
+- Mantenimiento.
+- Recuperación.
+- Soporte técnico.
+
+Condiciones obligatorias:
+
+- Será una cuenta visible.
+- Tendrá credenciales propias.
+- No compartirá contraseña con la cuenta principal.
+- No tendrá una contraseña escrita en el código.
+- No será una contraseña universal.
+- No habilitará acceso remoto oculto.
+- Todo acceso quedará registrado.
+- La contraseña podrá rotarse.
+- La cuenta podrá deshabilitarse cuando no se requiera soporte.
+- El desarrollador tendrá acceso completo únicamente mientras la cuenta esté
+  habilitada y tenga acceso autorizado al computador.
+
+No se implementarán en esta versión:
+
+- Role.
+- Permission.
+- UserRole.
+- RolePermission.
+- Matrices complejas de autorización.
+
+Sí se conservarán:
+
+- UserAccount.
+- UserSession.
+- LoginAttempt.
+- AuthenticationEvent.
+- AuditEvent.
+
+===============================================================================
+5. DATOS PERSONALES Y CLAVES DE LAS TABLAS
+===============================================================================
+
+Los datos personales no deben utilizarse como claves primarias.
+
+Razones:
+
+- Dos personas pueden tener nombres iguales.
+- Un teléfono puede cambiar.
+- Un correo puede cambiar.
+- Una persona puede tener varios teléfonos o correos.
+- Una identificación puede requerir corrección.
+- Una empresa puede cambiar su información de contacto.
+- Usar datos personales como clave propaga información sensible por toda la
+  base de datos.
+
+Regla:
+
+    id UUID PRIMARY KEY
+
+La cédula, NIT u otro documento será un identificador de negocio con una
+restricción única cuando corresponda, pero no la clave principal.
+
+-------------------------------------------------------------------------------
+5.1. Datos mínimos de una persona natural
+-------------------------------------------------------------------------------
+
+Obligatorios cuando sean conocidos y necesarios:
+
+- full_name
+- identification_type
+- identification_number
+
+Se deberá exigir al menos uno de estos medios de contacto:
+
+- primary_phone
+- primary_email
+
+Opcionales según el contrato o la gestión:
+
+- secondary_phone
+- secondary_email
+- notification_address
+- city
+- department
+- country
+- occupation
+- observations
+- data_processing_authorization_status
+
+-------------------------------------------------------------------------------
+5.2. Datos mínimos de una persona jurídica
+-------------------------------------------------------------------------------
+
+- legal_name
+- tax_identification_number
+- legal_representative_name, cuando aplique
+- primary_phone o primary_email
+- notification_address, cuando aplique
+
+-------------------------------------------------------------------------------
+5.3. Separación entre cuenta de acceso y persona
+-------------------------------------------------------------------------------
+
+UserAccount representa el acceso a la aplicación.
+
+Party, Person y Organization representan personas y entidades del negocio.
+
+Una persona registrada como propietaria o arrendataria no obtiene acceso al
+sistema por existir en la base de datos.
+
+===============================================================================
+6. INFORMACIÓN EXTRAÍDA DE LOS CONTRATOS DE EJEMPLO
+===============================================================================
+
+Los contratos suministrados muestran que el sistema debe poder registrar, como
+mínimo, los siguientes datos sin fijar sus valores directamente en el código.
+
+-------------------------------------------------------------------------------
+6.1. Identificación del contrato
+-------------------------------------------------------------------------------
+
+- contract_number
+- contract_place
+- signed_date
+- start_date
+- end_date
+- term_months
+- contract_status
+- destination_type
+- original_document_version_id
+- verified_at
+- verified_by_user_account_id
+
+-------------------------------------------------------------------------------
+6.2. Partes
+-------------------------------------------------------------------------------
+
+- Arrendador.
+- Propietario, que puede ser distinto del arrendador.
+- Arrendatario principal.
+- Arrendatarios adicionales.
+- Deudor solidario.
+- Arrendatario solidario.
+- Codeudor.
+- Representante legal.
+- Inmobiliaria administradora.
+
+Cada participación debe registrarse mediante LeaseParty y un tipo de
+participación estable.
+
+Tipos iniciales:
+
+- Landlord
+- Owner
+- Lessee
+- CoLessee
+- JointDebtor
+- SolidaryLessee
+- LegalRepresentative
+- PropertyManager
+
+-------------------------------------------------------------------------------
+6.3. Datos del inmueble
+-------------------------------------------------------------------------------
+
+- Dirección.
+- Municipio o ciudad.
+- Departamento.
+- Urbanización, edificio o conjunto.
+- Torre.
+- Apartamento, casa, local, parqueadero u otra unidad.
+- Destinación.
+- Estado de entrega.
+- Inventario.
+- Contadores de servicios.
+- Servicios disponibles.
+- Administración de propiedad horizontal.
+- Documentos relacionados.
+- Fotografías.
+
+-------------------------------------------------------------------------------
+6.4. Condiciones económicas
+-------------------------------------------------------------------------------
+
+- Canon mensual.
+- Día de pago.
+- Pago anticipado o vencido.
+- Cuenta bancaria o lugar de pago.
+- Titular de la cuenta.
+- Incremento periódico.
+- Índice usado para el incremento.
+- Comisión de intermediación.
+- Gastos de papelería.
+- IVA o impuestos contractualmente definidos, si jurídicamente corresponden.
+- Responsable de cuotas de administración.
+- Responsable de servicios públicos.
+- Cláusula penal.
+- Indemnización por terminación anticipada.
+- Regla de mora.
+- Regla de intereses.
+- Depósitos o garantías, cuando sean aplicables.
+- Saldo pendiente al terminar el contrato.
+
+Los contratos revisados no son idénticos. Por ejemplo, uno incluye una comisión
+del 20 % y otro no presenta la misma cláusula. Por tanto, las reglas económicas
+deben configurarse por contrato y no como una regla global obligatoria.
+
+-------------------------------------------------------------------------------
+6.5. Plazos y avisos
+-------------------------------------------------------------------------------
+
+- Fecha de inicio.
+- Fecha de terminación.
+- Duración inicial.
+- Prórroga.
+- Fecha del próximo incremento.
+- Meses de preaviso.
+- Fecha límite para notificación.
+- Terminación anticipada.
+- Fecha de entrega.
+- Fecha de devolución.
+- Fecha de liquidación final.
+
+-------------------------------------------------------------------------------
+6.6. Obligaciones y cláusulas
+-------------------------------------------------------------------------------
+
+El sistema debe poder registrar o asociar:
+
+- Objeto.
+- Destinación.
+- Servicios públicos.
+- Cuotas de administración.
+- Mejoras.
+- Reparaciones locativas.
+- Estado del inmueble.
+- Inventario.
+- Penalizaciones.
+- Mérito ejecutivo indicado en el documento.
+- Cesiones.
+- Prórrogas.
+- Preavisos.
+- Causales de terminación.
+- Direcciones de notificación.
+- Autorizaciones de tratamiento o consulta de información.
+- Evidencia de entrega de copia.
+- Firmas.
+- Cláusulas adicionales.
+
+La aplicación almacenará el texto original como documento. No intentará
+interpretar automáticamente la validez de una cláusula.
+
+===============================================================================
+7. GESTIÓN DOCUMENTAL COMO NÚCLEO
+===============================================================================
+
+La carga y consulta de documentos es uno de los objetivos principales.
+
+Entidades:
+
+- Document
+- DocumentVersion
+- DocumentType
+- DocumentLink
+- FileValidationResult
+- DocumentAccessLog
+- DocumentRetentionRule
+
+-------------------------------------------------------------------------------
+7.1. Tipos de archivo permitidos
+-------------------------------------------------------------------------------
+
+Documentos principales:
+
+- .pdf
+- .docx
+- .xlsx
+- .txt
+- .csv
+
+Imágenes y escaneos:
+
+- .png
+- .jpg
+- .jpeg
+- .webp
+- .tif
+- .tiff
+
+Los archivos TXT y CSV se usarán principalmente para importación, exportación o
+información simple. XLSX podrá utilizarse para inventarios, listados o
+conciliaciones internas.
+
+Formatos no aceptados en la versión 1.4:
+
+- .exe
+- .msi
+- .bat
+- .cmd
+- .ps1
+- .sh
+- .js
+- .vbs
+- .html
+- .htm
+- .svg
+- .docm
+- .xlsm
+- .pptm
+- .jar
+- .apk
+- .iso
+- .zip
+- .rar
+- .7z
+- documentos antiguos .doc o .xls
+- archivos protegidos con contraseña
+
+Los documentos antiguos deberán convertirse previamente a PDF, DOCX o XLSX.
+
+-------------------------------------------------------------------------------
+7.2. Validación de archivos
+-------------------------------------------------------------------------------
+
+No será suficiente validar la extensión.
+
+La aplicación debe verificar:
+
+- Extensión.
+- Tipo MIME.
+- Firma real o magic bytes.
+- Tamaño.
+- Nombre seguro.
+- Contenido malicioso.
+- Presencia de macros.
+- Archivos embebidos.
+- JavaScript u otros elementos activos en PDF, cuando sea posible detectarlos.
+- Coherencia entre extensión y contenido.
+
+Tamaño inicial recomendado:
+
+- Máximo de 50 MB por archivo.
+- El valor será configurable.
+- Podrán definirse límites menores por tipo.
+
+Los nombres originales se conservarán como metadato.
+El archivo físico se almacenará con un nombre interno aleatorio.
+
+-------------------------------------------------------------------------------
+7.3. Original y vista previa
+-------------------------------------------------------------------------------
+
+El archivo original se conservará sin modificación.
+
+Cuando sea necesario, la aplicación podrá generar:
+
+- Miniatura.
+- Imagen de vista previa.
+- PDF de visualización.
+- Copia de imagen sin metadatos de ubicación.
+
+La vista previa no reemplaza el original.
+
+-------------------------------------------------------------------------------
+7.4. Versionamiento
+-------------------------------------------------------------------------------
+
+Un documento no se sobrescribe.
+
+Ejemplo:
+
+Document:
+    Contrato de arrendamiento
+
+DocumentVersion:
+    Versión 1: borrador
+    Versión 2: revisado
+    Versión 3: firmado
+    Versión 4: otrosí relacionado
+
+Cada versión tendrá:
+
+- id
+- document_id
+- version_number
+- original_file_name
+- stored_file_name
+- mime_type
+- extension
+- size_bytes
+- sha256_hash
+- created_at
+- created_by_user_account_id
+- version_status
+- observations
+
+-------------------------------------------------------------------------------
+7.5. Relación con el expediente
+-------------------------------------------------------------------------------
+
+Un documento podrá vincularse a:
+
+- Party.
+- Property.
+- PropertyUnit.
+- LeaseContract.
+- HandoverInspection.
+- InventoryReport.
+- Charge.
+- Payment.
+- MaintenanceRecord.
+
+No se duplicará físicamente el mismo archivo por cada relación.
+
+===============================================================================
+8. PROCEDENCIA Y VERIFICACIÓN DE LOS DATOS
+===============================================================================
+
+Como gran parte de la información proviene de contratos y anexos, los datos
+estructurados deben conservar trazabilidad.
+
+Campos sugeridos:
+
+- source_document_version_id
+- data_entry_method
+- verification_status
+- verified_at
+- verified_by_user_account_id
+- verification_notes
+
+Valores de data_entry_method:
+
+- ManualEntry
+- Imported
+- SuggestedByExtractor
+
+Valores de verification_status:
+
+- Pending
+- Verified
+- Rejected
+- RequiresCorrection
+
+La versión 1.4 no requiere inteligencia artificial ni OCR automático.
+
+Puede dejarse una interfaz futura para extracción asistida, pero ningún dato
+extraído automáticamente deberá considerarse confirmado hasta ser revisado por
+la administradora.
+
+===============================================================================
+9. MODELO DE DOMINIO CANÓNICO — VERSIÓN 1.4
+===============================================================================
+
+Los siguientes nombres serán la referencia inicial para el modelo
+entidad-relación y el código.
+
+-------------------------------------------------------------------------------
+9.1. SEGURIDAD Y CONFIGURACIÓN
+-------------------------------------------------------------------------------
+
+UserAccount
+UserSession
+LoginAttempt
+AuthenticationEvent
+AuditEvent
+ApplicationSetting
+BackupRun
+
+No se incluyen Role ni Permission.
+
+-------------------------------------------------------------------------------
+9.2. PERSONAS Y ORGANIZACIONES
+-------------------------------------------------------------------------------
+
+Party
+Person
+Organization
+PartyIdentification
+ContactPoint
+PartyAddress
+BankAccount
+PrivacyConsent
+DataSubjectRequest
+
+-------------------------------------------------------------------------------
+9.3. INMUEBLES
+-------------------------------------------------------------------------------
+
+Property
+PropertyUnit
+PropertyAddress
+PropertyLegalRecord
+PropertyOwnership
+PropertyFeature
+PropertyImage
+UtilityService
+UtilityMeter
+PropertyStatusHistory
+PropertyNote
+
+-------------------------------------------------------------------------------
+9.4. CONTRATOS
+-------------------------------------------------------------------------------
+
+LeaseContract
+LeaseParty
+LeaseTerm
+RentRule
+PaymentInstruction
+CommissionRule
+LateInterestRule
+PenaltyRule
+ContractClause
+ContractAmendment
+LeaseRenewal
+LeaseTermination
+ContractStatusHistory
+NotificationAddress
+
+-------------------------------------------------------------------------------
+9.5. ENTREGA, INVENTARIO Y MANTENIMIENTO
+-------------------------------------------------------------------------------
+
+HandoverInspection
+InventoryReport
+InventoryItem
+ConditionEvidence
+MaintenanceRecord
+MaintenanceEvidence
+
+-------------------------------------------------------------------------------
+9.6. DOCUMENTOS
+-------------------------------------------------------------------------------
+
+Document
+DocumentVersion
+DocumentType
+DocumentLink
+FileValidationResult
+DocumentAccessLog
+DocumentRetentionRule
+
+-------------------------------------------------------------------------------
+9.7. CARTERA INTERNA
+-------------------------------------------------------------------------------
+
+Charge
+ChargeConcept
+Payment
+PaymentAllocation
+CreditBalance
+LateFeeCalculation
+InterestCalculation
+PaymentReceipt
+OwnerSettlement
+OwnerSettlementLine
+FinancialAdjustment
+
+No se incluyen en la versión 1.4:
+
+- ElectronicInvoice.
+- ElectronicInvoiceProvider.
+- Integración DIAN.
+- Contabilidad tributaria completa.
+- Plan de cuentas general obligatorio.
+- Diario contable de doble partida como requisito de entrega.
+
+===============================================================================
+10. RELACIONES CENTRALES
+===============================================================================
+
+Party
+  ├── Person
+  ├── Organization
+  ├── PartyIdentification
+  ├── ContactPoint
+  ├── PartyAddress
+  └── BankAccount
+
+Party ──< PropertyOwnership >── Property
+
+Property
+  └── PropertyUnit
+
+PropertyUnit ──< LeaseContract
+
+Party ──< LeaseParty >── LeaseContract
+
+LeaseContract
+  ├── LeaseTerm
+  ├── RentRule
+  ├── PaymentInstruction
+  ├── CommissionRule
+  ├── LateInterestRule
+  ├── PenaltyRule
+  ├── ContractClause
+  ├── ContractAmendment
+  ├── Charge
+  └── HandoverInspection
+
+Charge ──< PaymentAllocation >── Payment
+
+Document ──< DocumentVersion
+
+Document ──< DocumentLink >── Party / Property / PropertyUnit /
+LeaseContract / Payment / Inspection / MaintenanceRecord
+
+UserAccount ──< AuditEvent
+
+===============================================================================
+11. CARTERA, COMISIONES, MORA E INTERESES
+===============================================================================
+
+La versión 1.4 manejará una cartera interna.
+
+-------------------------------------------------------------------------------
+11.1. Cargos
+-------------------------------------------------------------------------------
+
+Charge representa una obligación económica.
+
+Conceptos iniciales:
+
+- Rent
+- AdministrationFee
+- UtilityService
+- Commission
+- Stationery
+- Tax
+- LateInterest
+- Penalty
+- Repair
+- Other
+
+Cada cargo tendrá:
+
+- amount
+- due_date
+- period_start
+- period_end
+- status
+- source_type
+- source_id
+- observations
+
+-------------------------------------------------------------------------------
+11.2. Pagos
+-------------------------------------------------------------------------------
+
+Payment registra dinero recibido.
+
+Debe permitir:
+
+- Pago completo.
+- Pago parcial.
+- Un pago para varios cargos.
+- Varios pagos para un cargo.
+- Pago sin identificar.
+- Saldo a favor.
+- Reversión.
+- Ajuste documentado.
+
+-------------------------------------------------------------------------------
+11.3. Aplicación de pagos
+-------------------------------------------------------------------------------
+
+PaymentAllocation relaciona Payment con Charge.
+
+Reglas:
+
+- La suma aplicada no puede superar el pago disponible.
+- La suma aplicada no puede superar el saldo del cargo.
+- No se modifica manualmente un saldo final.
+- Cada reversión referencia la aplicación original.
+- Todo ajuste exige motivo.
+- Los cálculos deben ser reproducibles.
+
+Saldo de un cargo:
+
+    cargo publicado
+    + ajustes positivos
+    - notas o ajustes negativos
+    - aplicaciones de pago válidas
+    = saldo pendiente
+
+-------------------------------------------------------------------------------
+11.4. Comisión
+-------------------------------------------------------------------------------
+
+CommissionRule será opcional y específica de cada contrato.
+
+Podrá expresar:
+
+- Porcentaje.
+- Valor fijo.
+- Base de cálculo.
+- Momento de causación.
+- Responsable del pago.
+- IVA o conceptos adicionales, solo cuando hayan sido jurídicamente definidos.
+- Documento contractual de origen.
+
+No se asumirá que todos los contratos tienen una comisión del 20 %.
+
+-------------------------------------------------------------------------------
+11.5. Mora e intereses
+-------------------------------------------------------------------------------
+
+LateInterestRule será opcional y específica de cada contrato.
+
+Podrá guardar:
+
+- FormulaType.
+- BaseRateType.
+- AdditionalFactor.
+- CalculationPeriod.
+- GraceDays.
+- EffectiveFrom.
+- EffectiveTo.
+- LegalMaximumPolicy.
+- SourceDocumentVersionId.
+
+Los contratos revisados contienen una referencia al interés corriente bancario
+más la mitad. Esta fórmula no debe quemarse como valor fijo para todos los
+contratos.
+
+Las tasas variables deberán:
+
+- Registrarse con fecha de vigencia.
+- Ser verificadas antes del cálculo.
+- Tener fuente documentada.
+- Respetar los límites legales aplicables.
+- Poder ser corregidas mediante una nueva versión, no sobrescribiendo el dato
+  histórico.
+
+La aplicación no decidirá por sí sola si una cláusula es válida o exigible.
+
+-------------------------------------------------------------------------------
+11.6. Penalizaciones
+-------------------------------------------------------------------------------
+
+PenaltyRule podrá definir:
+
+- Tipo.
+- Base.
+- Multiplicador.
+- Valor máximo.
+- Motivo.
+- Condición de aplicación.
+- Fecha.
+- Documento de origen.
+
+La penalización no se causará automáticamente sin una acción confirmada por la
+administradora.
+
+-------------------------------------------------------------------------------
+11.7. Facturación electrónica
+-------------------------------------------------------------------------------
+
+No forma parte de la versión 1.4.
+
+El sistema no:
+
+- Generará documentos electrónicos para validación de la DIAN.
+- Firmará XML tributarios.
+- Enviará facturas electrónicas.
+- Consultará estados DIAN.
+- Administrará certificados de firma digital tributaria.
+
+Sí podrá:
+
+- Generar recibos internos de pago.
+- Generar estados de cuenta.
+- Exportar movimientos.
+- Conservar documentos de soporte cargados manualmente.
+
+===============================================================================
+12. ESTADOS Y PROCESOS
+===============================================================================
+
+-------------------------------------------------------------------------------
+12.1. PropertyUnitStatus
+-------------------------------------------------------------------------------
+
+- Draft
+- Available
+- Reserved
+- Leased
+- UnderMaintenance
+- Inactive
+- Archived
+
+-------------------------------------------------------------------------------
+12.2. LeaseContractStatus
+-------------------------------------------------------------------------------
+
+- Draft
+- UnderReview
+- PendingSignatures
+- Signed
+- Active
+- ExpiringSoon
+- TerminationInProgress
+- Terminated
+- Settled
+- Archived
+
+-------------------------------------------------------------------------------
+12.3. ChargeStatus
+-------------------------------------------------------------------------------
+
+- Draft
+- Posted
+- PartiallyPaid
+- Paid
+- Overdue
+- Reversed
+- Archived
+
+-------------------------------------------------------------------------------
+12.4. PaymentStatus
+-------------------------------------------------------------------------------
+
+- PendingIdentification
+- Confirmed
+- PartiallyAllocated
+- FullyAllocated
+- Reversed
+- Refunded
+
+-------------------------------------------------------------------------------
+12.5. DocumentVersionStatus
+-------------------------------------------------------------------------------
+
+- Draft
+- Reviewed
+- Signed
+- Superseded
+- Archived
+
+Toda transición relevante deberá guardar:
+
+- Estado anterior.
+- Estado nuevo.
+- Fecha.
+- Usuario.
+- Motivo.
+- Recurso afectado.
+
+===============================================================================
+13. PERSISTENCIA, ARCHIVO Y ELIMINACIÓN
+===============================================================================
+
+La información debe persistir incluso cuando deje de estar activa.
+
+-------------------------------------------------------------------------------
+13.1. Regla general
+-------------------------------------------------------------------------------
+
+No se utilizará la eliminación física como operación cotidiana.
+
+Se utilizarán:
+
+- status
+- archived_at
+- archived_by_user_account_id
+- archive_reason
+
+-------------------------------------------------------------------------------
+13.2. Registros que se archivan
+-------------------------------------------------------------------------------
+
+- Personas que ya no tienen relaciones activas.
+- Inmuebles retirados de la administración.
+- Unidades vendidas.
+- Contratos terminados.
+- Cuentas de acceso deshabilitadas.
+- Documentos reemplazados.
+- Reglas económicas que dejaron de aplicar.
+
+-------------------------------------------------------------------------------
+13.3. Registros que no se sobrescriben
+-------------------------------------------------------------------------------
+
+- Documentos firmados.
+- Versiones documentales.
+- Pagos confirmados.
+- Aplicaciones de pagos.
+- Cálculos históricos.
+- Otrosíes.
+- Inventarios firmados.
+- Evidencias.
+- Auditoría.
+
+-------------------------------------------------------------------------------
+13.4. Correcciones
+-------------------------------------------------------------------------------
+
+Antes de confirmar o activar un registro se podrá corregir normalmente.
+
+Después de confirmarlo:
+
+- Un documento se corrige con una nueva versión.
+- Un contrato se corrige mediante un otrosí, enmienda o registro de corrección.
+- Un pago se corrige mediante reversión.
+- Una aplicación se corrige mediante reversión y nueva aplicación.
+- Una fecha contractual se cambia con historial y motivo.
+- Una regla económica se reemplaza mediante nueva vigencia.
+
+-------------------------------------------------------------------------------
+13.5. Eliminación definitiva
+-------------------------------------------------------------------------------
+
+La eliminación definitiva será excepcional y deberá requerir:
+
+- Acceso DeveloperAdministrator o procedimiento técnico equivalente.
+- Confirmación explícita.
+- Revisión de relaciones.
+- Revisión de obligación legal de conservación.
+- Motivo.
+- Registro de auditoría.
+- Respaldo previo.
+
+No se eliminarán definitivamente registros financieros o documentos jurídicos
+que deban conservarse.
+
+===============================================================================
+14. CONSULTA PRINCIPAL DEL SISTEMA
+===============================================================================
+
+La pantalla más importante será el expediente del inmueble o unidad.
+
+Deberá mostrar:
+
+- Identificación del inmueble.
+- Dirección.
+- Propietarios.
+- Porcentajes.
+- Estado actual.
+- Contrato activo.
+- Arrendatarios.
+- Responsables solidarios.
+- Canon.
+- Día de pago.
+- Próximo vencimiento.
+- Próximo incremento.
+- Saldo actual.
+- Pagos recientes.
+- Documentos.
+- Fotografías.
+- Inventarios.
+- Servicios y medidores.
+- Mantenimientos.
+- Historial.
+
+Búsquedas mínimas:
+
+- Dirección.
+- Nombre.
+- Cédula.
+- NIT.
+- Teléfono.
+- Correo.
+- Número de contrato.
+- Estado.
+- Fecha de vencimiento.
+- Propietario.
+- Arrendatario.
+
+Los resultados deberán evitar duplicados y mostrar claramente si un registro
+está activo o archivado.
+
+===============================================================================
+15. CONVENCIONES DE NOMBRES
+===============================================================================
+
+Estas reglas deberán aplicarse desde el primer commit.
+
+-------------------------------------------------------------------------------
+15.1. C# Y TYPESCRIPT
+-------------------------------------------------------------------------------
+
+Clases, interfaces, componentes y tipos:
+PascalCase.
+
+Ejemplos:
+
+- LeaseContract
+- PaymentAllocation
+- PropertyDetailsPage
+
+Variables, propiedades locales y parámetros:
+camelCase.
+
+Ejemplos:
+
+- leaseContractId
+- identificationNumber
+- outstandingBalance
+
+Booleanos:
+
+- isActive
+- isArchived
+- hasOutstandingBalance
+- canBeReversed
+
+Identificadores:
+
+- id
+- partyId
+- propertyId
+- propertyUnitId
+- leaseContractId
+- documentVersionId
+
+Fechas:
+
+- signedDate
+- startDate
+- endDate
+- dueDate
+- createdAt
+- updatedAt
+- archivedAt
+
+Valores monetarios:
+
+- rentAmount
+- paymentAmount
+- outstandingBalance
+- commissionAmount
+
+DTO de entrada:
+
+- CreatePropertyRequest
+- UpdateLeaseContractRequest
+- RegisterPaymentRequest
+
+DTO de salida:
+
+- PropertyDetailsResponse
+- LeaseContractResponse
+- AccountStatementResponse
+
+Comandos:
+
+- CreateLeaseContractCommand
+- ConfirmPaymentCommand
+- ArchivePropertyCommand
+
+Consultas:
+
+- GetPropertyDetailsQuery
+- SearchPartiesQuery
+- GetOutstandingChargesQuery
+
+Eventos:
+
+- LeaseContractActivated
+- PaymentConfirmed
+- DocumentVersionCreated
+
+Interfaces técnicas:
+
+- IFileStorage
+- IFileValidator
+- IAntivirusScanner
+- IBackupService
+
+Evitar nombres genéricos:
+
+- Helper
+- Utils
+- Data
+- Item
+- Manager, salvo que el término tenga una responsabilidad muy concreta.
+
+-------------------------------------------------------------------------------
+15.2. POSTGRESQL
+-------------------------------------------------------------------------------
+
+Tablas:
+snake_case plural.
+
+Ejemplos:
+
+- user_accounts
+- lease_contracts
+- payment_allocations
+- document_versions
+
+Columnas:
+snake_case.
+
+Ejemplos:
+
+- lease_contract_id
+- identification_number
+- created_at
+
+Clave primaria:
+
+- id
+
+Claves foráneas:
+
+- party_id
+- property_id
+- property_unit_id
+- lease_contract_id
+
+Índices:
+
+- ix_<table>_<columns>
+
+Restricciones únicas:
+
+- uq_<table>_<columns>
+
+Claves foráneas:
+
+- fk_<table>_<referenced_table>_<column>
+
+Restricciones check:
+
+- ck_<table>_<rule>
+
+Esquemas iniciales:
+
+- security
+- parties
+- properties
+- leases
+- documents
+- finance
+- maintenance
+- audit
+- system
+
+===============================================================================
+16. REGLAS DE INTEGRIDAD
+===============================================================================
+
+[BR-001]
+Todo registro tendrá UUID.
+
+[BR-002]
+La identificación no será clave primaria.
+
+[BR-003]
+Una identificación verificada no podrá duplicarse para el mismo tipo y país,
+salvo excepción revisada.
+
+[BR-004]
+Una PropertyUnit no podrá tener dos contratos Active con fechas superpuestas.
+
+[BR-005]
+Los porcentajes activos de PropertyOwnership deberán poder validarse contra
+100 %.
+
+[BR-006]
+Un LeaseContract no podrá pasar a Active sin inmueble, partes, fecha inicial y
+canon.
+
+[BR-007]
+El saldo se calculará desde movimientos.
+
+[BR-008]
+Una PaymentAllocation no podrá superar el pago disponible.
+
+[BR-009]
+Una PaymentAllocation no podrá superar el saldo del cargo.
+
+[BR-010]
+Un Payment confirmado no se eliminará.
+
+[BR-011]
+Un DocumentVersion firmado no se sobrescribirá.
+
+[BR-012]
+Toda versión documental tendrá hash SHA-256.
+
+[BR-013]
+Todo archivo deberá superar validación antes de quedar disponible.
+
+[BR-014]
+Una cuenta de acceso se deshabilitará; no se borrará normalmente.
+
+[BR-015]
+Los registros archivados no aparecerán por defecto en búsquedas normales, pero
+seguirán disponibles mediante filtros.
+
+[BR-016]
+Los campos económicos configurables tendrán fecha de vigencia.
+
+[BR-017]
+Los cambios críticos exigirán motivo.
+
+[BR-018]
+Los datos personales no se escribirán en logs técnicos salvo lo estrictamente
+indispensable y enmascarado.
+
+[BR-019]
+El backend deberá validar todas las operaciones. Ocultar un botón no constituye
+seguridad.
+
+[BR-020]
+El archivo original continuará vinculado con los datos estructurados que se
+capturaron a partir de él.
+
+===============================================================================
+17. SEGURIDAD Y ENCAPSULAMIENTO
+===============================================================================
+
+-------------------------------------------------------------------------------
+17.1. Seguridad del computador
+-------------------------------------------------------------------------------
+
+- Cuenta del sistema operativo protegida.
+- Bloqueo automático de pantalla.
+- Cifrado completo del disco.
+- Antivirus o protección de endpoint.
+- Actualizaciones del sistema operativo.
+- No compartir la cuenta de Windows.
+- Evitar software no autorizado.
+- Copias de seguridad externas cifradas.
+
+-------------------------------------------------------------------------------
+17.2. Docker
+-------------------------------------------------------------------------------
+
+- Imágenes con versiones específicas.
+- No usar latest en producción.
+- Contenedores sin privilegios innecesarios.
+- Red interna para backend, PostgreSQL y servicios.
+- PostgreSQL sin puerto público.
+- Volúmenes persistentes.
+- Secretos fuera del repositorio.
+- Archivo .env de producción protegido.
+- Copia de seguridad de volúmenes y base de datos.
+
+-------------------------------------------------------------------------------
+17.3. Aplicación
+-------------------------------------------------------------------------------
+
+- Autenticación obligatoria.
+- Contraseñas con hash seguro.
+- Protección contra fuerza bruta.
+- Sesiones con expiración.
+- Registro de accesos.
+- Validación en backend.
+- Consultas parametrizadas.
+- Manejo seguro de errores.
+- Protección frente a XSS.
+- Cabeceras de seguridad.
+- Límites de carga.
+- Registro de eventos críticos.
+- No incluir secretos en logs.
+- No ejecutar documentos cargados.
+
+-------------------------------------------------------------------------------
+17.4. Datos sensibles
+-------------------------------------------------------------------------------
+
+Los siguientes datos tendrán tratamiento restringido:
+
+- Número completo de identificación.
+- Cuentas bancarias.
+- Direcciones personales.
+- Teléfonos.
+- Correos.
+- Firmas.
+- Documentos de identidad.
+- Contratos.
+- Información económica.
+- Autorizaciones de consulta o reporte.
+
+Controles:
+
+- Enmascaramiento visual cuando sea apropiado.
+- Acceso solo después de iniciar sesión.
+- Cifrado del disco.
+- Cifrado de respaldos.
+- Posible cifrado de campo para cuentas bancarias.
+- No guardar claves de cifrado dentro de PostgreSQL.
+- No incluir datos restringidos en mensajes de error.
+- Registro de apertura o descarga de documentos sensibles.
+
+-------------------------------------------------------------------------------
+17.5. Cuenta del desarrollador
+-------------------------------------------------------------------------------
+
+La cuenta DeveloperAdministrator:
+
+- No implica acceso remoto permanente.
+- No abrirá puertos en el router.
+- No instalará una herramienta oculta.
+- No tendrá credenciales incrustadas.
+- No eludirá la auditoría.
+- Se utilizará con conocimiento de la administradora.
+- Deberá cambiar contraseña después de una exposición o incidente.
+- Tendrá la misma protección que la cuenta principal.
+
+===============================================================================
+18. HABEAS DATA Y PROTECCIÓN DE DATOS EN COLOMBIA
+===============================================================================
+
+La aplicación tratará datos personales y deberá apoyar el cumplimiento de la
+normativa colombiana, especialmente:
+
+- Ley 1581 de 2012.
+- Decreto 1074 de 2015.
+- Ley 1266 de 2008, cuando se trate información financiera, crediticia,
+  comercial o de servicios.
+- Ley 2157 de 2021, cuando resulte aplicable a información regulada por la
+  Ley 1266.
+- Ley 820 de 2003 para contratos de arrendamiento de vivienda urbana.
+- Ley 527 de 1999 para mensajes de datos y documentos electrónicos, cuando
+  resulte aplicable.
+
+La aplicación deberá permitir:
+
+- Registrar finalidades del tratamiento.
+- Conservar evidencia de autorización cuando sea necesaria.
+- Consultar los datos asociados a una persona.
+- Registrar solicitudes de actualización o rectificación.
+- Registrar solicitudes de supresión o revocatoria.
+- Bloquear información cuando exista obligación jurídica de conservación.
+- Corregir datos sin destruir el historial.
+- Registrar incidentes de seguridad.
+- Conservar trazabilidad de accesos.
+- Aplicar periodos de retención.
+- Distinguir entre archivo, restricción, anonimización y eliminación.
+- Evitar recolectar datos innecesarios.
+
+La abogada responsable deberá definir y aprobar:
+
+- Política de tratamiento de datos.
+- Aviso de privacidad.
+- Texto de autorización.
+- Procedimiento de consultas y reclamos.
+- Periodos de conservación.
+- Tratamiento de datos de codeudores y responsables solidarios.
+- Uso y eventual reporte de información financiera o crediticia.
+- Necesidad de inscripción en el Registro Nacional de Bases de Datos.
+- Procedimiento de atención de incidentes.
+
+El software ayuda a ejecutar estas obligaciones, pero no reemplaza las
+decisiones jurídicas de la empresa.
+
+===============================================================================
+19. RESPALDOS Y RECUPERACIÓN
+===============================================================================
+
+La aplicación local depende de un solo computador, por lo que el respaldo es
+crítico.
+
+IMPLEMENTADO EN LA ENTREGA 1.4:
+
+- Respaldo manual de PostgreSQL y documentos mediante `RESPALDAR.ps1`.
+- Paquete único con extensión `.esjbkp`.
+- Cifrado mediante OpenSSL AES-256-CBC, PBKDF2, sal y 250.000 iteraciones.
+- Copia al disco externo cuando la ruta configurada esté disponible.
+- Restauración confirmada mediante `RESTAURAR.ps1`.
+- Conservación de varias copias bajo control del usuario.
+
+POLÍTICA OPERATIVA PROVISIONAL:
+
+- Crear un respaldo al finalizar cada jornada con cambios relevantes.
+- Copiarlo al disco externo físico.
+- Conservar 30 copias diarias y 12 copias mensuales cuando el espacio lo permita.
+- Probar una restauración al menos cada tres meses.
+- No considerar válido un respaldo que nunca se haya restaurado.
+
+PENDIENTE DE PERSONALIZACIÓN:
+
+- Programación automática diaria. No se habilita todavía porque debe definirse
+  cómo custodiar de forma segura la contraseña del respaldo no interactivo.
+- Política definitiva de retención y rotación.
+- Segundo destino externo o fuera de la ubicación principal.
+
+===============================================================================
+20. ESTRUCTURA REAL DEL PROYECTO
+===============================================================================
+
+/backend
+  /Domain
+  /Features
+  /Infrastructure
+  /Services
+  /tests
+  Dockerfile
+  Emprendemos.Api.csproj
+
+/frontend
+  /src/components
+  /src/pages
+  /src/services
+  /src/types
+  /nginx
+  Dockerfile
+  package.json
+
+/database/init
+  001_initial.sql
+
+/scripts
+  setup.ps1
+  start.ps1
+  stop.ps1
+  status.ps1
+  logs.ps1
+  test.ps1
+  backup.ps1
+  restore.ps1
+  prerequisites.ps1
+  diagnostic.ps1
+  versions.ps1
+
+/docs
+  documentación oficial, instalación, compatibilidad, seguridad, pruebas,
+  modelo de datos, pendientes y trabajo asistido por IA.
+
+La arquitectura es un monolito modular simplificado. Los módulos se separan por
+endpoints y responsabilidades sin crear microservicios ni proyectos innecesarios.
+
+===============================================================================
+21. PANTALLAS MÍNIMAS
+===============================================================================
+
+- Inicio de sesión.
+- Panel principal.
+- Búsqueda global.
+- Lista de personas y empresas.
+- Detalle de Party.
+- Lista de inmuebles.
+- Expediente del inmueble.
+- Formulario de propiedad.
+- Lista de contratos.
+- Expediente contractual.
+- Carga y consulta de documentos.
+- Inventario de entrega.
+- Cargos.
+- Pagos.
+- Aplicación de pagos.
+- Estado de cuenta.
+- Registros archivados.
+- Auditoría.
+- Copias de seguridad.
+- Configuración básica.
+
+===============================================================================
+22. REPORTES MÍNIMOS
+===============================================================================
+
+- Inmuebles activos.
+- Inmuebles archivados.
+- Contratos activos.
+- Contratos próximos a vencer.
+- Contratos terminados.
+- Personas por tipo de relación.
+- Propietarios por inmueble.
+- Arrendatarios por inmueble.
+- Saldos pendientes.
+- Cargos vencidos.
+- Pagos registrados.
+- Pagos sin aplicar.
+- Estado de cuenta por contrato.
+- Comisiones registradas.
+- Documentos por expediente.
+- Documentos pendientes.
+- Historial de cambios.
+- Resultado de respaldos.
+
+===============================================================================
+23. PRUEBAS REQUERIDAS
+===============================================================================
+
+- Pruebas unitarias de saldo.
+- Pruebas de PaymentAllocation.
+- Pruebas de comisión.
+- Pruebas de mora e intereses.
+- Pruebas de redondeo.
+- Pruebas de contratos superpuestos.
+- Pruebas de archivo y restauración.
+- Pruebas de carga de archivos válidos.
+- Pruebas de rechazo de archivos peligrosos.
+- Pruebas de hash.
+- Pruebas de versionamiento documental.
+- Pruebas de autenticación.
+- Pruebas de bloqueo por intentos.
+- Pruebas de auditoría.
+- Pruebas con PostgreSQL 18 real.
+- Pruebas end-to-end.
+- Prueba de respaldo.
+- Prueba de restauración.
+
+Procesos end-to-end mínimos:
+
+1. Crear Party propietaria.
+2. Crear inmueble.
+3. Registrar propiedad.
+4. Cargar documentos del inmueble.
+5. Crear Party arrendataria.
+6. Crear responsable solidario.
+7. Crear contrato.
+8. Cargar contrato firmado.
+9. Activar contrato.
+10. Generar cargo de canon.
+11. Registrar pago.
+12. Aplicar pago.
+13. Consultar saldo.
+14. Registrar inventario.
+15. Terminar contrato.
+16. Archivar inmueble o persona sin perder historial.
+17. Crear respaldo.
+18. Restaurar respaldo en un entorno de prueba.
+
+===============================================================================
+24. ENTREGABLES DE LA VERSIÓN 1.4
+===============================================================================
+
+- Código fuente frontend.
+- Código fuente backend.
+- PostgreSQL 18 configurado.
+- Migraciones.
+- Docker Compose.
+- Volúmenes persistentes.
+- Configuración de ejemplo sin secretos.
+- Modelo entidad-relación.
+- Diccionario de datos.
+- Convenciones de nombres.
+- Catálogo de estados.
+- Scripts de respaldo.
+- Procedimiento de restauración.
+- Manual de instalación.
+- Manual de operación.
+- Manual de usuario.
+- Guía de seguridad.
+- Inventario de dependencias.
+- Pruebas automatizadas.
+- Evidencia de restauración.
+- Registro de limitaciones.
+- Lista de aceptación firmada o aprobada por la cliente.
+
+===============================================================================
+25. LISTA DE VERIFICACIÓN DE ACEPTACIÓN — VERSIÓN 1.4
+===============================================================================
+
+ALCANCE LOCAL
+
+[ ] V1.4-LOC-001 La aplicación funciona en un solo computador.
+[ ] V1.4-LOC-002 No requiere dominio público.
+[ ] V1.4-LOC-003 Los servicios se enlazan a 127.0.0.1.
+[ ] V1.4-LOC-004 PostgreSQL no está expuesto.
+[ ] V1.4-LOC-005 La aplicación funciona mediante Docker Compose.
+[ ] V1.4-LOC-006 Los datos persisten después de reiniciar los contenedores.
+
+CUENTAS DE ACCESO
+
+[ ] V1.4-AUT-001 Existe SystemAdministrator.
+[ ] V1.4-AUT-002 Existe DeveloperAdministrator.
+[ ] V1.4-AUT-003 Las cuentas tienen credenciales separadas.
+[ ] V1.4-AUT-004 No existe contraseña maestra oculta.
+[ ] V1.4-AUT-005 Se registran los accesos.
+[ ] V1.4-AUT-006 Se registran intentos fallidos.
+[ ] V1.4-AUT-007 La cuenta técnica puede deshabilitarse.
+[ ] V1.4-AUT-008 No se implementó complejidad innecesaria de roles.
+
+DATOS Y LLAVES
+
+[ ] V1.4-DAT-001 Las claves primarias son UUID.
+[ ] V1.4-DAT-002 La cédula no es clave primaria.
+[ ] V1.4-DAT-003 El nombre no es clave primaria.
+[ ] V1.4-DAT-004 El teléfono no es clave primaria.
+[ ] V1.4-DAT-005 El correo no es clave primaria.
+[ ] V1.4-DAT-006 Las identificaciones verificadas tienen control de duplicados.
+[ ] V1.4-DAT-007 UserAccount está separado de Party.
+
+PERSONAS
+
+[ ] V1.4-PAR-001 Se registran personas naturales.
+[ ] V1.4-PAR-002 Se registran personas jurídicas.
+[ ] V1.4-PAR-003 Una Party puede tener varias relaciones contractuales.
+[ ] V1.4-PAR-004 Se registran identificaciones.
+[ ] V1.4-PAR-005 Se registran contactos.
+[ ] V1.4-PAR-006 Se registran direcciones de notificación.
+[ ] V1.4-PAR-007 Se registran autorizaciones cuando corresponda.
+
+INMUEBLES
+
+[ ] V1.4-PRO-001 Se registra Property.
+[ ] V1.4-PRO-002 Se registra PropertyUnit.
+[ ] V1.4-PRO-003 Se registran propietarios.
+[ ] V1.4-PRO-004 Se registran porcentajes.
+[ ] V1.4-PRO-005 Se registran direcciones completas.
+[ ] V1.4-PRO-006 Se registran servicios y medidores.
+[ ] V1.4-PRO-007 Existe expediente del inmueble.
+[ ] V1.4-PRO-008 Existe historial.
+[ ] V1.4-PRO-009 Se puede archivar sin borrar.
+
+CONTRATOS
+
+[ ] V1.4-LEA-001 Se registran fechas.
+[ ] V1.4-LEA-002 Se registran partes.
+[ ] V1.4-LEA-003 Se registran responsables solidarios.
+[ ] V1.4-LEA-004 Se registra canon.
+[ ] V1.4-LEA-005 Se registra día de pago.
+[ ] V1.4-LEA-006 Se registra forma o lugar de pago.
+[ ] V1.4-LEA-007 Se registra incremento.
+[ ] V1.4-LEA-008 Se registra comisión cuando aplique.
+[ ] V1.4-LEA-009 Se registra mora o interés cuando aplique.
+[ ] V1.4-LEA-010 Se registra penalización cuando aplique.
+[ ] V1.4-LEA-011 Se registran preavisos.
+[ ] V1.4-LEA-012 Se registran cláusulas.
+[ ] V1.4-LEA-013 Se controla el estado.
+[ ] V1.4-LEA-014 Se impiden contratos activos superpuestos.
+[ ] V1.4-LEA-015 Se conserva el documento fuente.
+
+INVENTARIOS Y ACTAS
+
+[ ] V1.4-INV-001 Se crea inventario de entrega, devolución o inspección.
+[ ] V1.4-INV-002 Se vincula con un contrato.
+[ ] V1.4-INV-003 Se registran áreas, elementos, cantidades y estado.
+[ ] V1.4-INV-004 Se registran lecturas y observaciones.
+[ ] V1.4-INV-005 No se completa un inventario vacío.
+[ ] V1.4-INV-006 Un inventario completado o firmado no se edita silenciosamente.
+[ ] V1.4-INV-007 Los cambios de estado exigen motivo y quedan auditados.
+[ ] V1.4-INV-008 Se pueden vincular documentos y fotografías al expediente.
+
+DOCUMENTOS
+
+[ ] V1.4-DOC-001 Se aceptan PDF.
+[ ] V1.4-DOC-002 Se aceptan DOCX.
+[ ] V1.4-DOC-003 Se aceptan PNG.
+[ ] V1.4-DOC-004 Se aceptan JPG y JPEG.
+[ ] V1.4-DOC-005 Se aceptan los formatos adicionales aprobados.
+[ ] V1.4-DOC-006 Se rechazan ejecutables.
+[ ] V1.4-DOC-007 Se rechazan macros.
+[ ] V1.4-DOC-008 Se valida MIME.
+[ ] V1.4-DOC-009 Se valida firma real.
+[ ] V1.4-DOC-010 Se analiza contenido malicioso.
+[ ] V1.4-DOC-011 Se conserva el original.
+[ ] V1.4-DOC-012 Se crean versiones.
+[ ] V1.4-DOC-013 Se calcula SHA-256.
+[ ] V1.4-DOC-014 Los archivos no se guardan en una carpeta pública.
+[ ] V1.4-DOC-015 Las relaciones con expedientes no duplican el archivo.
+
+CARTERA
+
+[ ] V1.4-FIN-001 Existen Charge, Payment y PaymentAllocation.
+[ ] V1.4-FIN-002 El saldo es calculado.
+[ ] V1.4-FIN-003 Se soportan pagos parciales.
+[ ] V1.4-FIN-004 Se soportan pagos para varios cargos.
+[ ] V1.4-FIN-005 Se soportan varios pagos para un cargo.
+[ ] V1.4-FIN-006 Se impiden sobreaplicaciones.
+[ ] V1.4-FIN-007 Se soportan reversiones.
+[ ] V1.4-FIN-008 Se registran comisiones por contrato.
+[ ] V1.4-FIN-009 Se registran reglas de mora por contrato.
+[ ] V1.4-FIN-010 Se registran penalizaciones.
+[ ] V1.4-FIN-011 Se generan recibos internos.
+[ ] V1.4-FIN-012 No existe integración de facturación electrónica.
+
+PERSISTENCIA
+
+[ ] V1.4-PER-001 Los registros se archivan.
+[ ] V1.4-PER-002 Los documentos firmados no se sobrescriben.
+[ ] V1.4-PER-003 Los pagos confirmados no se eliminan.
+[ ] V1.4-PER-004 Las correcciones dejan historial.
+[ ] V1.4-PER-005 Las fechas contractuales confirmadas dejan historial.
+[ ] V1.4-PER-006 Los registros archivados pueden consultarse.
+[ ] V1.4-PER-007 La eliminación definitiva es excepcional y auditada.
+
+HABEAS DATA
+
+[ ] V1.4-HAB-001 Se definieron finalidades.
+[ ] V1.4-HAB-002 Se definió la política de tratamiento.
+[ ] V1.4-HAB-003 Se definió el aviso de privacidad.
+[ ] V1.4-HAB-004 Se conserva evidencia de autorización.
+[ ] V1.4-HAB-005 Se pueden registrar consultas y reclamos.
+[ ] V1.4-HAB-006 Se definieron periodos de conservación.
+[ ] V1.4-HAB-007 Se registran incidentes.
+[ ] V1.4-HAB-008 Se revisó el eventual tratamiento de datos crediticios.
+[ ] V1.4-HAB-009 Se revisó la obligación de RNBD.
+
+SEGURIDAD
+
+[ ] V1.4-SEC-001 El disco está cifrado.
+[ ] V1.4-SEC-002 Los respaldos están cifrados.
+[ ] V1.4-SEC-003 Los secretos están fuera de Git.
+[ ] V1.4-SEC-004 Las contraseñas se almacenan con hash.
+[ ] V1.4-SEC-005 Los logs no exponen datos sensibles.
+[ ] V1.4-SEC-006 Los documentos no se ejecutan.
+[ ] V1.4-SEC-007 Los errores no muestran secretos.
+[ ] V1.4-SEC-008 Existe auditoría.
+[ ] V1.4-SEC-009 No hay acceso remoto oculto.
+[ ] V1.4-SEC-010 No hay puertos abiertos en el router.
+
+RESPALDOS
+
+[ ] V1.4-BCK-001 Existe respaldo de PostgreSQL.
+[ ] V1.4-BCK-002 Existe respaldo de documentos.
+[ ] V1.4-BCK-003 Existe copia externa.
+[ ] V1.4-BCK-004 Existe retención de versiones.
+[ ] V1.4-BCK-005 Se registran errores de respaldo.
+[ ] V1.4-BCK-006 Se realizó restauración de prueba.
+[ ] V1.4-BCK-007 Existe manual de recuperación.
+
+CALIDAD
+
+[ ] V1.4-QA-001 Existen pruebas de saldo.
+[ ] V1.4-QA-002 Existen pruebas de archivos.
+[ ] V1.4-QA-003 Existen pruebas de persistencia.
+[ ] V1.4-QA-004 Existen pruebas con PostgreSQL 18.
+[ ] V1.4-QA-005 Existen pruebas end-to-end.
+[ ] V1.4-QA-006 La cliente revisó los expedientes.
+[ ] V1.4-QA-007 La cliente validó los campos de los contratos.
+[ ] V1.4-QA-008 Se documentaron limitaciones.
+
+===============================================================================
+26. ELEMENTOS FUERA DEL ALCANCE DE LA VERSIÓN 1.4
+===============================================================================
+
+- Dominio público.
+- Hosting público.
+- Acceso desde varios computadores.
+- Sincronización multiusuario.
+- Roles configurables.
+- Portal del propietario.
+- Portal del arrendatario.
+- CRM avanzado.
+- Publicación automática en portales.
+- Firma electrónica integrada.
+- Facturación electrónica.
+- Integración DIAN.
+- Pasarela de pagos.
+- Integración bancaria automática.
+- Aplicación móvil.
+- WhatsApp automático.
+- SMS automático.
+- Inteligencia artificial para decidir.
+- OCR obligatorio.
+- Software contable tributario completo.
+- Declaraciones tributarias.
+- Nómina.
+- Multiempresa.
+- Integraciones no especificadas.
+- Eliminación automática de información jurídica.
+
+===============================================================================
+27. DECISIONES RESUELTAS Y SUPUESTOS PROVISIONALES
+===============================================================================
+
+Las decisiones sin respuesta específica se resolvieron mediante una opción
+conservadora y común para un sistema local de este tipo. Todo supuesto queda
+identificado para evitar que se confunda con una decisión definitiva de la
+cliente.
+
+[RES-001] Nombre visible — DEFINITIVO
+
+    GESTOR EMPRENDEMOS SOLUCIONES JURÍDICAS
+
+[RES-002] Sistema operativo — DEFINITIVO
+
+    Windows 10 u 11 de 64 bits, con Docker Desktop y WSL 2.
+
+[RES-003] Almacenamiento interno — DATO CONOCIDO
+
+    Portátil con capacidad aproximada de 475 GB y menos de 50 GB libres.
+
+Consecuencia técnica:
+
+- El sistema muestra una alerta cuando quedan menos de 10 GB libres.
+- Los archivos tienen límite de 50 MB.
+- Los respaldos no deben acumularse exclusivamente en el disco interno.
+- Debe revisarse periódicamente el crecimiento del volumen documental.
+
+[RES-004] Ubicación de respaldos — DEFINITIVO OPERATIVO
+
+    Disco duro físico externo, configurado mediante BACKUP_HOST_PATH.
+
+[RES-005] Tamaño máximo por archivo — DEFINITIVO INICIAL
+
+    50 MB.
+
+[RES-006] Tipos de Property — DEFINITIVO INICIAL
+
+- Building.
+- House.
+- Lot.
+- Other.
+
+El caso principal será Building.
+
+[RES-007] Tipos de PropertyUnit — DEFINITIVO INICIAL
+
+- Apartment.
+- HouseUnit.
+- CommercialUnit.
+- ParkingSpace.
+- StorageUnit.
+- Room.
+- Other.
+
+El caso principal será Apartment.
+
+[RES-008] Tipos de identificación — DEFINITIVO INICIAL
+
+- CC.
+- CE.
+- PPT.
+- PEP.
+- NIT.
+
+[RES-009] Tipos de contrato — DEFINITIVO INICIAL
+
+- Individual.
+- Joint, visible como Mancomunado.
+- Shared, visible como Compartido.
+- Boarding, visible como De pensión.
+
+[RES-010] Participantes contractuales — DEFINITIVO INICIAL
+
+- Landlord.
+- Owner.
+- Lessee.
+- CoLessee.
+- JointDebtor.
+- SolidaryLessee.
+- LegalRepresentative.
+- PropertyManager.
+
+[RES-011] Numeración contractual — DEFINITIVO INICIAL
+
+Se adopta un consecutivo anual inspirado en referencias públicas como SECOP II,
+pero propio de la inmobiliaria:
+
+    ESJ-ARR-AAAA-NNNNNN
+
+Ejemplo:
+
+    ESJ-ARR-2026-000001
+
+La secuencia se genera transaccionalmente en PostgreSQL. No se reutilizan
+números cancelados.
+
+[RES-012] Comisión — DEFINITIVO COMO REGLA VARIABLE
+
+La comisión será opcional por contrato. Podrá ser:
+
+- Porcentaje.
+- Valor fijo.
+
+La base podrá ser canon mensual, canon recaudado o valor personalizado. No se
+establece un porcentaje global.
+
+[RES-013] Mora e intereses — SUPUESTO PROVISIONAL CONSERVADOR
+
+La tasa se registrará manualmente como tasa efectiva anual, junto con:
+
+- Fecha de vigencia.
+- Fuente.
+- Referencia.
+- Días de gracia.
+- Fórmula contractual.
+- Documento de origen.
+- Indicador de confirmación manual.
+
+No se consultarán tasas automáticamente y no se causarán intereses sin una
+confirmación explícita. La abogada deberá revisar la cláusula y el límite legal
+aplicable antes de usar un cálculo como cobro exigible.
+
+[RES-014] Impuestos internos — SUPUESTO PROVISIONAL
+
+Los impuestos automáticos quedan deshabilitados. El modelo conserva el concepto
+Tax para registrar un cargo manual documentado si fuera necesario. Antes de
+automatizar IVA, retenciones u otro impuesto se requiere definición contable.
+
+[RES-015] Liquidación al propietario — GENÉRICO INCLUIDO
+
+Se incluye un modelo básico de OwnerSettlement y OwnerSettlementLine para:
+
+- Ingresos brutos.
+- Comisiones.
+- Deducciones.
+- Gastos de mantenimiento.
+- Neto a entregar.
+
+La plantilla, periodicidad, aprobación, forma de pago y detalle definitivo se
+personalizarán con la cliente.
+
+[RES-016] Gastos de mantenimiento — GENÉRICO INCLUIDO
+
+Se registran costo estimado, costo real, proveedor y responsable económico. La
+clasificación contable y el flujo de aprobaciones se detallarán después.
+
+[RES-017] Plantilla de inventario — GENÉRICO FUNCIONAL
+
+La entrega incluye una plantilla basada en:
+
+- Área.
+- Elemento.
+- Estado.
+- Cantidad.
+- Observaciones.
+- Condición general.
+- Lecturas de medidores.
+
+Objetivo específico posterior: definir áreas, categorías, escalas, firmas,
+fotografías obligatorias y documento imprimible definitivo.
+
+[RES-018] Plantilla de recibo — GENÉRICO FUNCIONAL
+
+Se conserva la entidad PaymentReceipt en la documentación funcional y se
+entregará inicialmente un estado de pago consultable. El diseño del recibo PDF,
+logo, textos, numeración y firmas queda como objetivo específico de
+personalización.
+
+[RES-019] Periodos de conservación — SUPUESTO PROVISIONAL
+
+Hasta que la abogada apruebe una tabla de retención:
+
+- Expedientes contractuales, documentos financieros y soportes: 10 años.
+- Auditoría técnica: 5 años.
+- No habrá borrado automático.
+- LegalHold prevalece sobre cualquier periodo.
+- La eliminación siempre requerirá revisión humana.
+
+El plazo de 10 años es una postura conservadora relacionada con la conservación
+de papeles y soportes comerciales; no constituye una tabla jurídica definitiva
+para todos los tipos documentales.
+
+[RES-020] Política de respaldo — DEFINITIVO INICIAL / AUTOMATIZACIÓN PENDIENTE
+
+- La entrega incluye respaldo manual mediante `RESPALDAR.ps1`.
+- Base de datos y documentos se incorporan en un paquete `.esjbkp`.
+- El paquete se cifra mediante OpenSSL con AES-256-CBC, PBKDF2, sal y 250.000 iteraciones.
+- La contraseña se solicita en cada ejecución y no se guarda en el repositorio.
+- El archivo terminado debe copiarse al disco externo físico.
+- Objetivo operativo provisional: 30 días de copias y 12 copias mensuales.
+- Objetivo de prueba: restauración trimestral.
+- La programación automática diaria queda pendiente de definir porque requiere un mecanismo seguro para custodiar la contraseña del respaldo.
+- Un respaldo no se considera válido hasta haber sido restaurado.
+
+[RES-021] Política de tratamiento — MARCO DEFINIDO, TEXTO PENDIENTE
+
+Se diseñará con base en la Ley 1581 de 2012 y el Decreto 1074 de 2015. La abogada
+debe aprobar el texto específico de política, aviso, autorización, consultas,
+reclamos, conservación e incidentes.
+
+[RES-022] Soporte DeveloperAdministrator — DEFINITIVO INICIAL
+
+- Cuenta visible y separada.
+- Uso solo con autorización.
+- Sin contraseña maestra.
+- Sin puerta trasera.
+- Sin acceso remoto permanente.
+- Puede ejecutar el sistema en el equipo de la administradora o en un equipo de
+  soporte mediante una copia autorizada para diagnóstico.
+- Todo acceso dentro de la aplicación queda auditado.
+- La cuenta puede deshabilitarse cuando no se necesite soporte.
+
+===============================================================================
+27.1. OBJETIVOS ESPECÍFICOS DE PERSONALIZACIÓN POSTERIOR
+===============================================================================
+
+[PERS-001] Ficha completa del inmueble y orden visual de sus secciones.
+[PERS-002] Formulario contractual basado en las plantillas reales de la abogada.
+[PERS-003] Catálogo definitivo de cláusulas y tipos documentales.
+[PERS-004] Plantilla detallada de inventario y acta de entrega.
+[PERS-005] Recibo interno en PDF.
+[PERS-006] Liquidación al propietario y formato de aprobación.
+[PERS-007] Regla jurídica y fuente de la mora.
+[PERS-008] Tratamiento contable de impuestos, si aplica.
+[PERS-009] Tabla de retención documental.
+[PERS-010] Importación de información histórica.
+[PERS-011] Más filtros, reportes y exportaciones según el uso real.
+[PERS-012] Pruebas de aceptación con expedientes reales anonimizados o
+            debidamente autorizados.
+
+===============================================================================
+28. CRITERIO DE FINALIZACIÓN
+===============================================================================
+
+La versión 1.4 se considerará terminada cuando:
+
+- Funcione completamente en el computador definido.
+- Los datos persistan después de reinicios.
+- El expediente del inmueble sea consultable.
+- Los contratos y documentos estén relacionados.
+- Los archivos sean validados y versionados.
+- Los campos contractuales hayan sido revisados por la cliente.
+- Los saldos se calculen desde movimientos.
+- Las comisiones, mora e intereses sean configurables.
+- No exista facturación electrónica.
+- Los registros puedan archivarse sin perder historial.
+- Las cuentas administrativas funcionen.
+- No exista puerta trasera.
+- Los accesos y cambios críticos sean auditados.
+- Los respaldos se ejecuten.
+- Una copia haya sido restaurada exitosamente.
+- La cliente haya revisado la lista de aceptación.
+- Las limitaciones hayan quedado documentadas.
+
+===============================================================================
+29. ESTADO DE LA PRIMERA ENTREGA DE CÓDIGO
+===============================================================================
+
+IMPLEMENTADO EN EL REPOSITORIO:
+
+- Docker Compose limitado a 127.0.0.1.
+- PostgreSQL sin puerto publicado.
+- Migración SQL inicial por esquemas.
+- React + TypeScript con navegación y formularios iniciales.
+- API ASP.NET Core.
+- Inicio y cierre de sesión.
+- Sesiones revocables.
+- Bloqueo por intentos fallidos.
+- Token antifalsificación.
+- SystemAdministrator y DeveloperAdministrator.
+- Personas naturales y jurídicas.
+- Identificaciones, contactos y direcciones.
+- Inmuebles, unidades y porcentajes de propiedad.
+- Contratos y participantes.
+- Numeración ESJ-ARR-AAAA-NNNNNN.
+- Comisión variable.
+- Tasa de mora manual y confirmable.
+- Documentos y versiones.
+- Validación de firma de archivo, MIME, tamaño y contenido activo.
+- ClamAV.
+- Hash SHA-256.
+- Cargos, pagos, aplicaciones, ajustes y saldo reconstruible.
+- Inventario genérico de entrega, devolución o inspección periódica con áreas, elementos, cantidades, estado y lecturas.
+- Mantenimiento y costos básicos.
+- Auditoría automática de entidades.
+- Respaldo manual cifrado y restauración controlada.
+- Scripts de instalación, operación y restauración.
+- Cambio de contraseña disponible y administración visible de las dos cuentas.
+- Pruebas unitarias iniciales de reglas financieras y política de contraseñas.
+
+GENÉRICO O PENDIENTE DE PERSONALIZACIÓN:
+
+- Formularios jurídicos completos.
+- Plantilla final de inventario.
+- Recibo PDF.
+- Formato impreso, periodicidad y flujo definitivo de aprobación de la liquidación al propietario.
+- Tabla definitiva de conservación.
+- Texto de política de tratamiento.
+- Importación de datos históricos.
+- Diseños impresos.
+- Reglas de mora e impuestos aprobadas.
+
+NO INCLUIDO:
+
+- Facturación electrónica.
+- Integración DIAN.
+- Dominio público.
+- Nube pública.
+- Varios computadores simultáneos.
+- Portal de clientes.
+- Publicación en portales.
+- Aplicación móvil.
+- OCR o inteligencia artificial obligatoria.
+
+===============================================================================
+30. VERSIONES TÉCNICAS DE REFERENCIA
+===============================================================================
+
+- .NET 10 LTS y ASP.NET Core 10.
+- Dapper 2.1.66.
+- Npgsql 10.0.0.
+- PostgreSQL 18 mediante `postgres:18-alpine`.
+- React 19.1.1.
+- TypeScript 5.9.2.
+- Vite 7.1.3.
+- React Router 7.8.2.
+- Node.js 24 mediante `node:24-alpine`.
+- Nginx 1.29 mediante `nginx:1.29-alpine`.
+- Docker Compose v2.
+- ClamAV opcional mediante `clamav/clamav:stable`.
+
+Las referencias directas están fijadas en el repositorio. Algunas imágenes usan
+etiquetas de familia que reciben parches compatibles. Después de la primera
+validación deberán registrarse sus digests para reproducir exactamente la
+entrega aceptada.
+
+===============================================================================
+31. APROBACIÓN DOCUMENTAL
+===============================================================================
+
+Cliente / responsable: _________________________________________________
+
+Fecha de revisión: _____________________________________________________
+
+Observaciones: _________________________________________________________
+
+________________________________________________________________________
+
+Desarrollador: _________________________________________________________
+
+Esta aprobación valida el alcance y los supuestos, no certifica por sí sola el
+cumplimiento jurídico, contable o de seguridad del entorno físico.
+
+===============================================================================
+32. INVENTARIO DEL PAQUETE EJECUTABLE 1.4
+===============================================================================
+
+RAÍZ
+
+- README.md
+- docker-compose.yml
+- .env.example
+- .gitignore
+
+BACKEND
+
+- API ASP.NET Core para .NET 10.
+- Acceso a PostgreSQL mediante Npgsql y Dapper.
+- Autenticación por cookie y token antifalsificación.
+- Inicialización de cuentas y validación de sesiones.
+- Ejecutor de migraciones.
+- Módulos de personas, inmuebles, contratos, inventarios, documentos, cartera,
+  mantenimiento, sistema y auditoría.
+- Pruebas unitarias.
+
+FRONTEND
+
+- React + TypeScript.
+- Navegación protegida.
+- Panel principal.
+- Formularios y listados funcionales.
+- Nginx como servidor y proxy local.
+
+BASE DE DATOS
+
+- Migración `001_initial.sql`.
+- Esquemas separados por dominio.
+- Restricciones, índices y estados controlados.
+
+SCRIPTS WINDOWS
+
+- setup.ps1
+- start.ps1
+- stop.ps1
+- status.ps1
+- logs.ps1
+- test.ps1
+- backup.ps1
+- restore.ps1
+- prerequisites.ps1
+- diagnostic.ps1
+- versions.ps1
+
+DOCUMENTACIÓN
+
+- Instalación y pruebas.
+- Pruebas manuales.
+- Modelo de datos.
+- Seguridad.
+- Respaldo y restauración.
+- Pendientes de personalización.
+- Personalización del entorno para IA.
+
+===============================================================================
+33. REQUISITOS PARA CAMBIAR DE CANDIDATA A ENTREGA VALIDADA
+===============================================================================
+
+[ ] Ejecutar setup.ps1 en Windows.
+[ ] Confirmar construcción de backend y frontend.
+[ ] Confirmar PostgreSQL 18.
+[ ] Iniciar sesión con ambas cuentas.
+[ ] Completar el flujo manual de persona a contrato y pago.
+[ ] Cargar PDF, DOCX, JPG y PNG válidos.
+[ ] Confirmar rechazo de un formato no autorizado.
+[ ] Ejecutar test.ps1.
+[ ] Crear respaldo cifrado.
+[ ] Restaurar el respaldo en una prueba controlada.
+[ ] Registrar errores encontrados y su prioridad.
+[ ] Ajustar formularios prioritarios con la cliente.
+[ ] Aprobar la versión de validación.
+
+FIN DEL DOCUMENTO — VERSIÓN 1.4

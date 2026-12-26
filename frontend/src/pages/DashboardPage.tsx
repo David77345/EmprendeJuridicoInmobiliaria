@@ -1,0 +1,5 @@
+import { useEffect,useState } from 'react'
+import { api,money } from '../services/api'
+import type { Dashboard } from '../types/models'
+import { ErrorBox,PageHead } from '../components/Ui'
+export function DashboardPage(){const[data,setData]=useState<Dashboard>();const[error,setError]=useState('');useEffect(()=>{api<Dashboard>('/api/system/dashboard').then(setData).catch(e=>setError(e.message))},[]);return <><PageHead title="Panel principal" subtitle="Resumen de la operación actual"/><ErrorBox message={error}/>{!data?<div className="loading">Cargando…</div>:<div className="grid grid-4">{[['Personas activas',data.activeParties],['Inmuebles activos',data.activeProperties],['Unidades disponibles',data.availableUnits],['Contratos activos',data.activeContracts],['Contratos por vencer',data.expiringContracts],['Cargos vencidos',data.overdueCharges],['Saldo pendiente',money(data.outstandingBalance)],['Mantenimientos abiertos',data.openMaintenance],['Documentos',data.documents]].map(([label,value])=><div className="card stat" key={String(label)}><span className="muted">{label}</span><strong>{value}</strong></div>)}</div>}</>}

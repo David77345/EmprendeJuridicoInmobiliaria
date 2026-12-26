@@ -1,0 +1,80 @@
+GESTOR EMPRENDEMOS SOLUCIONES JURÍDICAS
+INFORME DE VALIDACIÓN DE LA ENTREGA 1.4
+Fecha: 24 de julio de 2026
+
+CLASIFICACIÓN
+
+Esta entrega es una CANDIDATA EJECUTABLE PARA VALIDACIÓN EN WINDOWS.
+No se presenta como instalación certificada ni como versión aceptada por la
+cliente hasta que sea construida, ejecutada y probada en el equipo de destino.
+
+VALIDACIONES REALIZADAS EN EL ENTORNO DE GENERACIÓN
+
+[OK] Se revisaron 117 archivos de contenido antes de crear el manifiesto; el paquete final contiene además MANIFEST_SHA256.txt.
+[OK] Se analizaron 28 archivos C#.
+[OK] Se identificaron 82 tipos C# sin nombres globales duplicados.
+[OK] Se verificó de forma léxica el balance de llaves, paréntesis y corchetes
+     en el código C#, ignorando comentarios y cadenas conocidas.
+[OK] Se revisaron 25 archivos TypeScript/TSX.
+[OK] TypeScript 5.8.3 procesó el código fuente con declaraciones temporales de
+     los módulos externos para comprobar tipos internos y sintaxis del proyecto.
+[OK] Durante esa revisión se detectó y corrigió tsconfig.node.json agregando
+     noEmit=true, requisito de allowImportingTsExtensions en la compilación.
+[OK] Todos los archivos JSON se analizaron correctamente.
+[OK] Los archivos .csproj se analizaron como XML válido.
+[OK] docker-compose.yml se analizó como YAML válido.
+[OK] La migración inicial contiene 30 tablas y una transacción explícita.
+[OK] Se comprobó que el servicio web solo publica en 127.0.0.1.
+[OK] Se corrigió el volumen oficial de PostgreSQL 18 a /var/lib/postgresql.
+[OK] Se retiró la ejecución duplicada de la migración desde docker-entrypoint.
+[OK] No se incluyeron .env reales, respaldos .esjbkp, node_modules, bin ni obj.
+[OK] Los scripts PowerShell se guardaron como UTF-8 con BOM para Windows
+     PowerShell 5.1 y versiones posteriores.
+[OK] El paquete contiene verificador de integridad, comprobador de entorno y
+     generador de diagnóstico sin lectura de secretos.
+[OK] Se reforzó la validación de rutas para mantener los documentos dentro del
+     volumen privado.
+[OK] El instalador recrea API y frontend después del bootstrap para retirar las
+     contraseñas iniciales del entorno activo de Docker.
+
+LO QUE NO PUDO VALIDARSE EN ESTE ENTORNO
+
+[NO EJECUTADO] dotnet restore, dotnet build y dotnet test con dependencias
+               reales de NuGet.
+[NO EJECUTADO] npm install y npm run build con los paquetes reales.
+[NO EJECUTADO] docker compose build.
+[NO EJECUTADO] Inicio real de PostgreSQL 18.
+[NO EJECUTADO] Inicio real de API, Nginx y frontend.
+[NO EJECUTADO] Migración real sobre PostgreSQL.
+[NO EJECUTADO] Pruebas HTTP y formularios en navegador.
+[NO EJECUTADO] ClamAV.
+[NO EJECUTADO] Respaldo y restauración reales.
+
+La causa es que el entorno de generación no dispone de motor Docker, SDK .NET
+ni PowerShell. Estas pruebas están incorporadas para ejecutarse en Windows.
+
+ORDEN OBLIGATORIO DE VALIDACIÓN EN WINDOWS
+
+1. Abrir Docker Desktop y esperar a que el motor esté listo.
+2. Abrir PowerShell en la carpeta descomprimida.
+3. Ejecutar:
+
+   Set-ExecutionPolicy -Scope Process Bypass
+   .\COMPROBAR_ENTORNO.ps1
+   .\VERIFICAR_PAQUETE.ps1
+   .\INSTALAR.ps1
+   .\PRUEBAS.ps1
+
+4. Completar docs\PRUEBAS_MANUALES.md con datos ficticios.
+5. Ejecutar .\RESPALDAR.ps1.
+6. Ejecutar una restauración de prueba con .\RESTAURAR.ps1.
+7. Registrar versiones y digests descargados por Docker.
+8. Entregar a la cliente únicamente después de resolver los fallos prioritarios.
+
+CRITERIO DE RESULTADO
+
+- VERIFICACIÓN ESTÁTICA: APROBADA.
+- COMPILACIÓN REAL: PENDIENTE EN WINDOWS.
+- PRUEBAS AUTOMÁTICAS REALES: PENDIENTES EN WINDOWS.
+- PRUEBAS MANUALES: PENDIENTES.
+- ACEPTACIÓN DE CLIENTE: PENDIENTE.

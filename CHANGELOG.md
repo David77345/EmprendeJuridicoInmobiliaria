@@ -1,0 +1,62 @@
+# Changelog
+
+## 1.4.3 — 2026-12-26
+
+- Registrado el manejo de DateOnly en Dapper y corregida la conversión de payment_day que impedían crear y listar contratos.
+- Los contratos se crean en borrador; firma y activación validan partes, canon y disponibilidad. Se protege la edición de condiciones y participantes confirmados. El flujo de otrosíes sigue pendiente.
+- Corregidos saldos de cargos y pagos reversados, filtros de cartera, redondeo a centavos y validación de importes.
+- Serializadas las aplicaciones, reversiones y altas de propietarios; validado el porcentaje de propiedad también en periodos futuros.
+- Conservada la secuencia temporal de reglas de comisión y mora. Migración acumulativa 002_financial_integrity.sql sin reescribir registros históricos.
+- Versiones documentales serializadas, vínculos validados y auditoría transaccional. Inventarios firmados protegidos frente a cambios simultáneos.
+- Inspección UTF-8 completa de TXT/CSV y límite de Kestrel ajustado al tamaño documental anunciado.
+- Revocadas las demás sesiones al cambiar contraseña. Instalador rechaza cuentas o contraseñas administrativas iguales.
+- Respaldo consistente con pausa de escritura, comprobación de todos los comandos y limpieza de temporales. Restauración con validación previa, copia de seguridad y revocación de sesiones restauradas.
+- Mensajes de validación legibles, CSRF actualizado por petición, centavos visibles y botones de reversión en cartera. Los formularios económicos cargan sus reglas guardadas.
+- React Router 7.18.8 y Vite 7.3.8; package-lock.json y construcción con npm ci. Auditoría npm sin avisos conocidos al revisar.
+- Ampliación de 8 a 38 pruebas de backend y 4 pruebas de frontend. Compilación, pruebas y humo HTTP ejecutados en Windows/Docker.
+- Informe funcional, instrucciones de respaldo y manifiesto de integridad actualizados. La aceptación del cliente sigue pendiente.
+
+## 1.4.2 — 2026-07-24
+
+- Corregida la materialización de `UserAccount` y demás DTO con timestamps de PostgreSQL.
+- Corregido el inicio de sesión que devolvía HTTP 500 antes de verificar la contraseña.
+- Añadido `global using Xunit` al proyecto de pruebas.
+- Persistidas las llaves de ASP.NET Core Data Protection en un volumen Docker.
+- Añadidos scripts para consultar usuarios y reiniciar completamente una instalación.
+- El alcance funcional permanece sin cambios.
+
+## 1.4.1 — 2026-07-24
+
+- Corregida la ambigüedad de `FileOptions` en `backend/Program.cs`.
+- Corregida la llamada a `StartsWith` en `backend/Services/FileTypeDetector.cs`.
+- Añadida documentación del hotfix y regenerado el manifiesto de integridad.
+- El alcance funcional de la entrega 1.4 permanece sin cambios.
+
+## 1.4.0 — 2026-07-24
+
+- Primer paquete ejecutable local.
+- Backend ASP.NET Core / .NET 10.
+- Frontend React + TypeScript.
+- PostgreSQL 18.
+- Docker Compose para Windows/WSL 2.
+- Autenticación, sesiones, CSRF y auditoría.
+- Control visible para habilitar o deshabilitar la cuenta de soporte.
+- Validaciones de archivo reforzadas y ClamAV opcional.
+- Restricción de contratos vigentes superpuestos en API y PostgreSQL.
+- Accesos directos PowerShell y manifiesto SHA-256.
+- Personas, inmuebles, contratos, documentos, cartera y mantenimiento.
+- Migraciones acumulativas.
+- Respaldo cifrado y restauración.
+- Pruebas automáticas y manuales.
+- Documentación del entorno para IA.
+- Comprobador de requisitos y generador de diagnóstico técnico.
+- Volumen de PostgreSQL ajustado a la ruta oficial de PostgreSQL 18.
+- Documento de compatibilidad técnica y versiones declaradas.
+
+## 1.3.0
+
+- Consolidación documental del alcance de primera entrega.
+
+## 1.1.0
+
+- Reducción del alcance a un computador y gestión documental central.

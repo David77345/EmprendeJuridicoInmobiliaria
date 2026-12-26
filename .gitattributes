@@ -1,0 +1,2 @@
+# Preserve package bytes so MANIFEST_SHA256.txt also verifies after cloning.
+* -text
