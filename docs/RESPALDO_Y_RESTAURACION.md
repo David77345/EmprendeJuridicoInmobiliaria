@@ -61,3 +61,10 @@ inicie el uso cotidiano con una restauración incompleta.
 Las pruebas de respaldo de esta revisión se realizan únicamente con datos
 ficticios en una instalación separada. No prueban el destino externo ni sustituyen
 una prueba de recuperación en el computador de la cliente.
+
+## Recuperación de cuentas en respaldos 1.4.4
+
+Se conservan los correos verificados como parte de la base. La restauración
+invalida todos los códigos pendientes cuando el respaldo incluye su tabla;
+se aceptan también respaldos anteriores a la migración 003. La configuración
+SMTP y su contraseña permanecen en .env del equipo y no se incluyen en el paquete.

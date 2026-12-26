@@ -66,3 +66,16 @@ existentes.
 
 Las pruebas de integración usan una base independiente llamada `emprendemos_tests`
 en el servicio `test-db`, sin puertos publicados ni volumen de datos operativos.
+
+## Recuperación de cuentas — 1.4.4
+
+`003_account_recovery.sql` añade `security.account_recovery` (correo verificado por
+UUID de cuenta) y `security.recovery_challenges` (propósito, hash del código,
+vigencia, consumo, intentos y estado de entrega). Un correo verificado es único
+sin distinguir mayúsculas. No se añaden datos personales a las claves primarias
+ni columnas a `security.user_accounts`; se conserva su contrato de materialización.
+
+Los propósitos VerifyEmail, PasswordReset y LocalReset se comprueban por separado.
+El bloqueo de la cuenta y del desafío hace atómico el uso del código y el cambio
+de contraseña. Los mensajes y códigos en texto claro solo permanecen en memoria
+mientras se envían; no forman parte del almacenamiento persistente de desafíos.

@@ -1,6 +1,10 @@
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Emprendemos.Services;
 
 namespace Emprendemos.Tests;
 
@@ -11,6 +15,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     public string SupportUsername { get; } = "support_" + Guid.NewGuid().ToString("N");
     public string SupportPassword { get; } = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
     public string FilesRoot { get; } = Path.Combine(Path.GetTempPath(), "emprendemos-tests-" + Guid.NewGuid());
+    public bool EnableRecoveryEmail { get; set; }
+    public FakeRecoveryEmailSender Mail { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -27,6 +33,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Bootstrap:SystemPasswordBase64", Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(Password)));
         builder.UseSetting("Bootstrap:DeveloperUsername", SupportUsername);
         builder.UseSetting("Bootstrap:DeveloperPasswordBase64", Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(SupportPassword)));
+        builder.ConfigureTestServices(services=>
+        {
+            Mail.IsAvailable=EnableRecoveryEmail;
+            services.RemoveAll<IRecoveryEmailSender>();
+            services.AddSingleton<IRecoveryEmailSender>(Mail);
+        });
     }
 
     public async Task<HttpClient> LoginAsync(bool support = false)

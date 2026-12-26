@@ -38,3 +38,19 @@
 - La inspección interna de PDF/Office es defensiva pero no sustituye ClamAV.
 - El cifrado de campo de cuentas bancarias requiere una decisión de gestión de
   llaves antes de almacenar números completos.
+
+## Recuperación 1.4.4
+
+La recuperación por correo requiere un buzón previamente verificado y configurado
+por la cuenta autenticada con su contraseña actual. No basta con indicar una
+nueva dirección desde el formulario público. El comando local requiere acceso
+al equipo y a Docker y genera una credencial temporal auditada, nunca una clave
+maestra. Las contraseñas antiguas no se descifran ni se devuelven.
+
+Los códigos tienen vigencia, límite de intentos y uso único. Su hash se calcula
+con las bibliotecas de .NET. Los límites por cuenta persisten en PostgreSQL; los
+límites de peticiones por dirección de conexión se mantienen mientras corre la
+API. Gmail se conecta por STARTTLS con validación normal de certificados. La
+contraseña de aplicación solo se guarda en .env protegido; base64 no es cifrado.
+
+Consulte docs/RECUPERACION_ACCESO.md para requisitos y alcance de las pruebas.

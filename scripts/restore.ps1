@@ -47,8 +47,8 @@ try {
     Write-Step 'Extrayendo y restaurando documentos'
     docker compose --profile tools run --rm -T backup-tool sh -ec "mkdir -p /tmp/restore-files; tar -xzf /backups/restore_$stamp/documents.tar.gz -C /tmp/restore-files; test -d /documents; find /documents -mindepth 1 -delete; cp -a /tmp/restore-files/. /documents/"
     Assert-NativeSuccess 'La restauración documental; use el respaldo de seguridad si necesita recuperar el estado anterior'
-    docker compose exec -T db psql -U $values['POSTGRES_USER'] -d $values['POSTGRES_DB'] -v ON_ERROR_STOP=1 -c 'UPDATE security.user_sessions SET revoked_at=now() WHERE revoked_at IS NULL;'
-    Assert-NativeSuccess 'La revocación de sesiones restauradas'
+    docker compose exec -T db psql -U $values['POSTGRES_USER'] -d $values['POSTGRES_DB'] -v ON_ERROR_STOP=1 -c 'UPDATE security.user_sessions SET revoked_at=now() WHERE revoked_at IS NULL; DO $recovery$ BEGIN IF to_regclass(''security.recovery_challenges'') IS NOT NULL THEN UPDATE security.recovery_challenges SET consumed_at=now() WHERE consumed_at IS NULL; END IF; END $recovery$;'
+    Assert-NativeSuccess 'La revocación de sesiones y códigos restaurados'
     $profileArgs=Get-ComposeProfileArgs
     docker compose @profileArgs up -d --wait api web
     Assert-NativeSuccess 'El inicio de la aplicación restaurada'

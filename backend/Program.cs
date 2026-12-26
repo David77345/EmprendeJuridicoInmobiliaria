@@ -10,11 +10,15 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Npgsql;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 
 DefaultTypeMap.MatchNamesWithUnderscores = true;
 SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
 
-var builder = WebApplication.CreateBuilder(args);
+var localRecovery=args.Length>0&&args[0]=="recover-access";
+var builder = WebApplication.CreateBuilder(localRecovery?Array.Empty<string>():args);
+if(localRecovery)builder.Logging.ClearProviders();
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("No se configuró ConnectionStrings:Default.");
 
@@ -40,6 +44,20 @@ builder.Services.AddScoped<MigrationRunner>();
 builder.Services.AddScoped<DbInitializer>();
 builder.Services.AddSingleton<ClamAvScanner>();
 builder.Services.AddSingleton<FileStorageService>();
+builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
+builder.Services.AddSingleton<IRecoveryEmailSender,SmtpRecoveryEmailSender>();
+builder.Services.AddSingleton<RecoveryEmailQueue>();
+builder.Services.AddHostedService<RecoveryEmailDispatcher>();
+builder.Services.AddScoped<RecoveryService>();
+builder.Services.AddRateLimiter(options=>
+{
+    options.RejectionStatusCode=429;
+    options.OnRejected=async(context,ct)=>await context.HttpContext.Response.WriteAsJsonAsync(new{message="Se alcanzó el límite de solicitudes. Espera unos minutos antes de intentarlo de nuevo."},ct);
+    foreach(var policy in new[]{("recovery-request",10),("recovery-reset",30)})
+        options.AddPolicy(policy.Item1,context=>RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString()??"local",_=>new FixedWindowRateLimiterOptions
+            {PermitLimit=policy.Item2,Window=TimeSpan.FromMinutes(15),QueueLimit=0,AutoReplenishment=true}));
+});
 builder.Services.AddProblemDetails();
 builder.Services.AddCors(options => options.AddPolicy("development", policy => policy
     .WithOrigins("http://127.0.0.1:5173", "http://localhost:5173")
@@ -87,6 +105,11 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+if(localRecovery)
+{
+    Environment.ExitCode=await LocalRecoveryCommand.RunAsync(args,app.Services);
+    return;
+}
 
 app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
 {
@@ -122,9 +145,11 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
     });
 }));
 
+app.UseRouting();
 if (app.Environment.IsDevelopment()) app.UseCors("development");
 app.UseAuthentication();
 app.UseMiddleware<CsrfMiddleware>();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 using (var scope = app.Services.CreateScope())
@@ -134,6 +159,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.MapAuthEndpoints();
+app.MapRecoveryEndpoints();
 app.MapPartyEndpoints();
 app.MapPropertyEndpoints();
 app.MapContractEndpoints();

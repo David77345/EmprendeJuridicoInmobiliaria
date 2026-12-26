@@ -162,8 +162,8 @@ public static class AuthEndpoints
         var newPassword = request.NewPassword;
         if (string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword))
             return Results.BadRequest(new { message = "Debe indicar la contraseña actual y la nueva." });
-        if (newPassword.Length < 12)
-            return Results.BadRequest(new { message = "La nueva contraseña debe tener al menos 12 caracteres." });
+        if (newPassword.Length is <12 or >256)
+            return Results.BadRequest(new { message = "La nueva contraseña debe tener entre 12 y 256 caracteres." });
         if (newPassword == currentPassword)
             return Results.BadRequest(new { message = "La nueva contraseña debe ser distinta." });
         if (currentUser.UserId is not { } userId) return Results.Unauthorized();
@@ -181,6 +181,9 @@ public static class AuthEndpoints
             "UPDATE security.user_accounts SET password_hash=@Hash,must_change_password=false,updated_at=now() WHERE id=@Id",
             new { Hash = hash, Id = userId }, transaction: transaction, cancellationToken: cancellationToken));
         var sessionId=Guid.Parse(context.User.FindFirstValue("session_id")!);
+        await connection.ExecuteAsync(new CommandDefinition(
+            "UPDATE security.recovery_challenges SET consumed_at=now() WHERE user_account_id=@Id AND consumed_at IS NULL",
+            new { Id = userId }, transaction, cancellationToken: cancellationToken));
         await connection.ExecuteAsync(new CommandDefinition(
             "UPDATE security.user_sessions SET revoked_at=now() WHERE user_account_id=@Id AND id<>@SessionId AND revoked_at IS NULL",
             new { Id = userId, SessionId = sessionId }, transaction, cancellationToken: cancellationToken));
@@ -232,6 +235,8 @@ public static class AuthEndpoints
             UPDATE security.user_accounts SET is_active=@IsActive,updated_at=now() WHERE id=@Id;
             UPDATE security.user_sessions SET revoked_at=now()
             WHERE user_account_id=@Id AND revoked_at IS NULL AND @IsActive=false;
+            UPDATE security.recovery_challenges SET consumed_at=now()
+            WHERE user_account_id=@Id AND consumed_at IS NULL AND @IsActive=false;
             """, new { Id = id, request.IsActive }, transaction, cancellationToken: cancellationToken));
         await transaction.CommitAsync(cancellationToken);
 

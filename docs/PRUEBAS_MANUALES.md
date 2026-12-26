@@ -126,3 +126,15 @@ Por cada problema anote:
 - Verificar que una contraseña de respaldo incorrecta detenga la restauración.
 
 Esta lista es una guía de aceptación, no un registro de aprobación del cliente.
+
+## Recuperación de acceso 1.4.4
+
+- Ejecutar RECUPERAR_ACCESO.cmd sobre datos de prueba; completar la nueva contraseña y comprobar que el código no se reutiliza.
+- Configurar Gmail con una contraseña de aplicación introducida localmente.
+- Registrar y verificar un correo desde Configuración; no debe quedar habilitado antes de recibir y confirmar su código.
+- Recuperar con Olvidé mi contraseña y comprobar entrega real, spam, caducidad y cierre de sesiones anteriores.
+- Comprobar rechazo de correo o contraseña actual incorrectos, y de códigos destinados a otra operación o cuenta.
+- Verificar que una cuenta de soporte deshabilitada no se pueda recuperar ni reactivar mediante un código.
+
+Las pruebas automáticas simulan el remitente; confirmar la entrega real de Gmail
+forma parte de esta validación manual en el equipo del usuario.

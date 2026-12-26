@@ -1,9 +1,9 @@
 # GESTOR EMPRENDEMOS SOLUCIONES JURÍDICAS
 
-> **Revisión 1.4.3:** corrige contratos, cartera, documentos, vigencias y respaldos. Consulte [el informe funcional](docs/REVISION_FUNCIONAL_1_4_3.md).
+> **Revisión 1.4.4:** recuperación de contraseña por Gmail verificado y recuperación local para el primer acceso. Consulte [la guía de recuperación](docs/RECUPERACION_ACCESO.md).
 
 
-Entrega ejecutable local 1.4.3 para Windows, empaquetada con Docker Desktop,
+Entrega ejecutable local 1.4.4 para Windows, empaquetada con Docker Desktop,
 WSL 2, React + TypeScript, ASP.NET Core y PostgreSQL 18.
 
 ## Corrección 1.4.1
@@ -38,6 +38,17 @@ También puede abrir `INSTALAR_Y_EJECUTAR.cmd`.
 El asistente solicita las dos cuentas administrativas, genera secretos locales,
 construye los contenedores y abre la aplicación. No existe contraseña maestra,
 cuenta oculta ni acceso remoto automático.
+
+## Si olvidó las claves de acceso
+
+Abra `RECUPERAR_ACCESO.cmd` desde la carpeta de su instalación habitual. La
+herramienta muestra los usuarios y genera, con confirmación y motivo, un código
+local temporal para definir una contraseña nueva. No necesita recordar la anterior.
+
+Para las siguientes recuperaciones, configure Gmail con `CONFIGURAR_CORREO.cmd`
+y verifique su correo desde Configuración. El acceso incluye **Olvidé mi
+contraseña**. Consulte `docs/RECUPERACION_ACCESO.md` para los pasos completos.
+La contraseña de aplicación de Google se introduce únicamente en su equipo.
 
 ## Operación cotidiana
 
@@ -126,10 +137,10 @@ terminen correctamente en Windows y la cliente revise los formularios.
 - `docs/RESPALDO_Y_RESTAURACION.md`
 - `INFORME_VALIDACION_ESTATICA.txt`
 
-## Estado comprobado de la revisión 1.4.3
+## Estado comprobado de la revisión 1.4.4
 
 Se compiló la aplicación en Docker Desktop para Windows con PostgreSQL 18.
-`PRUEBAS.ps1` ejecuta 38 pruebas de backend (unitarias y funcionales), 4 pruebas
+`PRUEBAS.ps1` ejecuta 62 pruebas de backend (unitarias y funcionales), 6 pruebas
 de frontend durante la construcción y una prueba de humo HTTP. Las pruebas
 funcionales usan `test-db`, una base independiente con almacenamiento temporal;
 no utilizan la base operativa.
@@ -138,3 +149,7 @@ La inspección visual y la aceptación de todos los formularios con la cliente
 siguen siendo etapas distintas. El alcance, las correcciones, las verificaciones
 y las funciones aún pendientes están en `docs/REVISION_FUNCIONAL_1_4_3.md`.
 La restauración exige confirmación y crea primero una copia del estado actual.
+
+La recuperación por correo se prueba con un remitente simulado. El envío con Gmail
+real se comprueba al introducir su contraseña de aplicación y verificar el buzón.
+Los cambios de esquema se incorporan mediante `003_account_recovery.sql`.

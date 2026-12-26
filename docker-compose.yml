@@ -35,6 +35,13 @@ services:
       ClamAv__Enabled: ${ENABLE_CLAMAV:-false}
       ClamAv__Host: clamav
       ClamAv__Port: 3310
+      Smtp__Enabled: ${SMTP_ENABLED:-false}
+      Smtp__Host: ${SMTP_HOST:-smtp.gmail.com}
+      Smtp__Port: ${SMTP_PORT:-587}
+      Smtp__Username: ${SMTP_USERNAME:-}
+      Smtp__PasswordBase64: ${SMTP_PASSWORD_BASE64:-}
+      Smtp__FromAddress: ${SMTP_FROM_ADDRESS:-}
+      Smtp__Security: ${SMTP_SECURITY:-StartTls}
     volumes:
       - document_data:/data/files
       - data_protection_keys:/home/app/.aspnet/DataProtection-Keys

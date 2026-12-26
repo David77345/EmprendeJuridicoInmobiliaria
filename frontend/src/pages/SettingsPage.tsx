@@ -3,6 +3,7 @@ import { api, dateTime } from '../services/api'
 import { useAuth } from '../components/AuthContext'
 import { ErrorBox, Field, PageHead, SuccessBox } from '../components/Ui'
 import type { AccountSummary } from '../types/models'
+import { RecoverySettings } from '../components/RecoverySettings'
 
 type Setting = { settingKey:string; settingValue:string; description?:string }
 
@@ -55,6 +56,7 @@ export function SettingsPage(){
   return <>
     <PageHead title="Configuración" subtitle="Parámetros actuales, contraseña y acceso técnico visible"/>
     <ErrorBox message={error}/><SuccessBox message={success}/>
+    <RecoverySettings/>
     <div className="grid grid-2">
       <div className="card">
         <h3>Cuenta actual</h3>

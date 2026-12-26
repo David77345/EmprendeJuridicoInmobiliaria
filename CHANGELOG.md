@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.4 — 2026-12-26
+
+- Recuperación de contraseña mediante código de 8 dígitos enviado a un correo previamente verificado, con integración SMTP de Gmail mediante MailKit 5.2.0 y STARTTLS.
+- Alta, verificación y retirada del correo de recuperación por cuenta, exigiendo la contraseña actual y prueba de acceso al buzón.
+- Códigos con caducidad de 10 minutos, máximo de cinco intentos, un solo uso y almacenamiento solo de su hash. Envío asíncrono, espera entre solicitudes y límites de peticiones.
+- Revocación de sesiones y códigos al restablecer o cambiar contraseña, modificar el correo, deshabilitar una cuenta o restaurar un respaldo. La recuperación no reactiva soporte deshabilitado.
+- Pantalla pública de recuperación y enlace desde el acceso; confirmación doble de la nueva contraseña y retorno al inicio de sesión sin acceso automático.
+- Herramienta local RECUPERAR_ACCESO.cmd/ps1 para instalaciones sin correo configurado y usuarios que olvidaron las claves. El código local se genera únicamente desde la consola con acceso a Docker; no hay un endpoint HTTP de generación.
+- Asistente CONFIGURAR_CORREO.cmd/ps1 para introducir la contraseña de aplicación de Gmail en el equipo y proteger .env con permisos de Windows.
+- Migración acumulativa 003_account_recovery.sql; se conservan sin cambios las migraciones anteriores y los datos del negocio.
+- Ampliadas las pruebas a 62 casos de backend y 6 de frontend. Los mensajes se prueban con un remitente simulado; la entrega con Gmail real requiere configuración local del usuario.
+- Documentada la puesta en marcha, recuperación inicial, caducidad, límites, permisos y respaldo de la configuración.
+
 ## 1.4.3 — 2026-12-26
 
 - Registrado el manejo de DateOnly en Dapper y corregida la conversión de payment_day que impedían crear y listar contratos.
